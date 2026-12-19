@@ -1,0 +1,19 @@
+# BigWigs packager (GitHub release only, no CurseForge). The addon lives in the ForeverMap/
+# subfolder of the repository, so it is moved to the top of the release and everything else is
+# left out of the zip. The release asset is ForeverMap-<tag>.zip, the name the MyForeverJourney
+# companion looks for. The libraries are vendored in ForeverMap/Libs (no externals).
+package-as: ForeverMap
+
+move-folders:
+  ForeverMap/ForeverMap: ForeverMap
+
+ignore:
+  - .github
+  - .luacheckrc
+  - .pkgmeta
+  - spec
+  - tools
+  - README.md
+  - SPEC.md
+  - CLAUDE.md
+  - LICENSE
