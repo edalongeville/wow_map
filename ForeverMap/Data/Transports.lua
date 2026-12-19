@@ -19,7 +19,8 @@
 -- recorded rides; `new` stops are checked in game before each release (SPEC.md, "Data").
 local _, ns = ...
 
-ns.STOPS = {
+ns.DATA = ns.DATA or {}
+ns.DATA.transports = {
   -- Eastern Kingdoms -------------------------------------------------------------------------
   { map = 1453, x = 22.09, y = 56.42, kind = "boat", side = "A", area = 17203, name = "Stormwind Harbor",
     to = { { area = 442, name = "Auberdine", map = 1439 } }, new = true },

@@ -1,6 +1,6 @@
 # ForeverMap
 
-A World of Warcraft addon (Interface 16001, WoW: Forever client) that shows every boat, zeppelin, skycutter, tram and portal on the world map, the continent maps and the minimap, with where each one goes. Place names come from the game, so they show in your client's language; the addon's own text is in English and French.
+A World of Warcraft addon (Interface 16001, WoW: Forever client) that shows points of interest on the world map, the continent maps and the minimap, in layers that can each be turned on or off. The first layer shows every boat, zeppelin, skycutter, tram and portal, with where each one goes; flight masters, mount vendors and recipe vendors are planned. Place names come from the game, so they show in your client's language; the addon's own text is in English and French.
 
 No timers and no live transport positions, on purpose: just the stops and their destinations.
 
@@ -22,11 +22,12 @@ See [SPEC.md](SPEC.md) for the exact rules.
 | Command | |
 | --- | --- |
 | `/fmap` | help |
-| `/fmap minimap` | minimap icons on or off |
-| `/fmap continent` | icons on the continent maps on or off |
-| `/fmap faction` | the other faction's routes on or off |
-| `/fmap skyborne` | Skyborne-only routes on every character |
-| `/fmap boat`, `zeppelin`, `skycutter`, `tram`, `portal` | show or hide that kind |
+| `/fmap transports` | transports on or off |
+| `/fmap transports minimap` | their minimap icons on or off |
+| `/fmap transports continent` | their icons on the continent maps on or off |
+| `/fmap transports faction` | the other faction's routes on or off |
+| `/fmap transports skyborne` | Skyborne-only routes on every character |
+| `/fmap transports boat` (`zeppelin`, `skycutter`, `tram`, `portal`) | show or hide that kind |
 | `/fmap scale <0.5-3>` | icon size |
 | `/fmap reset` | default settings |
 

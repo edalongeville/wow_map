@@ -2,33 +2,33 @@
 local ADDON, ns = ...
 local L = ns.L
 
-local DEFAULTS = {
-  minimap = true,
-  continent = true,
-  otherFaction = false,
-  skyborneAll = false,
-  scale = 1.4,
-  kinds = { boat = true, zeppelin = true, skycutter = true, tram = true, portal = true },
-}
+local DEFAULT_SCALE = 1.4
 ns.MIN_SCALE, ns.MAX_SCALE = 0.5, 3
 
-local function Copy(t)
-  local c = {}
-  for k, v in pairs(t) do c[k] = type(v) == "table" and Copy(v) or v end
-  return c
+-- Puts `defaults` into `t` where `t` has nothing of the same type (recursively).
+local function Fill(t, defaults)
+  for k, v in pairs(defaults) do
+    if type(v) == "table" then
+      if type(t[k]) ~= "table" then t[k] = {} end
+      Fill(t[k], v)
+    elseif type(t[k]) ~= type(v) then
+      t[k] = v
+    end
+  end
 end
 
 -- Fills the missing settings with their defaults; drops values of the wrong type.
+-- settings = { scale, layers = { [layer id] = { enabled, minimap, continent, otherFaction, <layer's own> } } }
 function ns.InitDB(saved)
   local db = type(saved) == "table" and saved or {}
   local s = type(db.settings) == "table" and db.settings or {}
-  for k, v in pairs(DEFAULTS) do
-    if type(s[k]) ~= type(v) then s[k] = type(v) == "table" and Copy(v) or v end
+  if type(s.scale) ~= "number" or s.scale < ns.MIN_SCALE or s.scale > ns.MAX_SCALE then s.scale = DEFAULT_SCALE end
+  if type(s.layers) ~= "table" then s.layers = {} end
+  for _, layer in ipairs(ns.layers) do
+    if type(s.layers[layer.id]) ~= "table" then s.layers[layer.id] = {} end
+    Fill(s.layers[layer.id], ns.SHARED_DEFAULTS)
+    if layer.defaults then Fill(s.layers[layer.id], layer.defaults) end
   end
-  for kind, v in pairs(DEFAULTS.kinds) do
-    if type(s.kinds[kind]) ~= "boolean" then s.kinds[kind] = v end
-  end
-  if s.scale < ns.MIN_SCALE or s.scale > ns.MAX_SCALE then s.scale = DEFAULTS.scale end
   db.settings = s
   ns.settings = s
   return db
@@ -46,36 +46,61 @@ end
 
 local function OnOff(v) return v and L["on"] or L["off"] end
 
-local TOGGLES = {
+-- /fmap <layer> <word>: the switches every layer has.
+local SHARED_COMMANDS = {
   minimap = { key = "minimap", label = "Minimap icons" },
   continent = { key = "continent", label = "Continent maps" },
-  faction = { key = "otherFaction", label = "Other faction's routes" },
-  skyborne = { key = "skyborneAll", label = "Skyborne routes on every character" },
+  faction = { key = "otherFaction", label = "Other faction's points" },
 }
+
+local function Help(layer)
+  if layer and layer.help then
+    ns.Print(L[layer.help])
+    return
+  end
+  local ids = {}
+  for _, l in ipairs(ns.layers) do ids[#ids + 1] = l.id end
+  ns.Print(L["HELP"]:format(table.concat(ids, ", ")))
+end
+
+-- Returns whether a setting changed.
+local function LayerCommand(layer, word)
+  local ls = ns.settings.layers[layer.id]
+  local name = L[layer.label]
+  local shared = SHARED_COMMANDS[word]
+  if word == "" then
+    ls.enabled = not ls.enabled
+    ns.Print(L["%s: %s."]:format(name, OnOff(ls.enabled)))
+  elseif shared then
+    ls[shared.key] = not ls[shared.key]
+    ns.Print(L["%s: %s."]:format(name .. " - " .. L[shared.label], OnOff(ls[shared.key])))
+  elseif layer.commands and layer.commands[word] then
+    ns.Print(name .. " - " .. layer.commands[word](ls))
+  else
+    Help(layer)
+    return false
+  end
+  return true
+end
 
 function ns.Command(msg)
   local cmd, arg = (msg or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
-  local s = ns.settings
-  local toggle = TOGGLES[cmd]
-  if toggle then
-    s[toggle.key] = not s[toggle.key]
-    ns.Print(L["%s: %s."]:format(L[toggle.label], OnOff(s[toggle.key])))
-  elseif s.kinds[cmd] ~= nil then
-    s.kinds[cmd] = not s.kinds[cmd]
-    ns.Print(L["%s: %s."]:format(L[ns.KIND_LABEL[cmd]], OnOff(s.kinds[cmd])))
+  local layer = ns.Layer(cmd)
+  if layer then
+    if not LayerCommand(layer, arg) then return end
   elseif cmd == "scale" then
     local n = tonumber(arg)
     if not n or n < ns.MIN_SCALE or n > ns.MAX_SCALE then
       ns.Print(L["Icon scale must be between %s and %s."]:format(ns.MIN_SCALE, ns.MAX_SCALE))
       return
     end
-    s.scale = n
+    ns.settings.scale = n
     ns.Print(L["Icon scale set to %s."]:format(n))
   elseif cmd == "reset" then
     ForeverMapDB = ns.InitDB({})
     ns.Print(L["Settings reset."])
   else
-    ns.Print(L["HELP"])
+    Help()
     return
   end
   ns.RefreshPins()

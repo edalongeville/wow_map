@@ -48,16 +48,16 @@ function M.load(opts)
     RemoveAllWorldMapIcons = function() M.pins.world = {} end,
     RemoveAllMinimapIcons = function() M.pins.minimap = {} end,
     AddWorldMapIconMap = function(_, _, icon, map, x, y, flag)
-      M.pins.world[#M.pins.world + 1] = { stop = icon.stop, map = map, x = x, y = y, flag = flag }
+      M.pins.world[#M.pins.world + 1] = { stop = icon.point, layer = icon.layer, map = map, x = x, y = y, flag = flag }
     end,
     AddMinimapIconMap = function(_, _, icon, map, x, y)
-      M.pins.minimap[#M.pins.minimap + 1] = { stop = icon.stop, map = map, x = x, y = y }
+      M.pins.minimap[#M.pins.minimap + 1] = { stop = icon.point, map = map, x = x, y = y }
     end,
   }
   _G.LibStub = function() return pinsLib end
 
   local ns = {}
-  for _, file in ipairs({ "Locales", "Util", "Data", "Stops", "Pins", "Core" }) do
+  for _, file in ipairs({ "Locales", "Util", "Layers", "Data/Transports", "Layers/Transports", "Pins", "Core" }) do
     local chunk = assert(loadfile("ForeverMap/" .. file .. ".lua"))
     chunk("ForeverMap", ns)
   end

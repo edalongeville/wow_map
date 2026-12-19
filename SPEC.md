@@ -2,56 +2,84 @@
 
 ## Purpose
 
-Show, on the world map, the continent maps and the minimap, every boat, zeppelin, skycutter, tram and portal stop of WoW: Forever, and where each one goes. No timetable, no timer, no live position of the transports: only where the stops are and their destinations.
+Points of interest on the world map, the continent maps and the minimap, grouped in **layers**. The first layer is transports: every boat, zeppelin, skycutter, tram and portal stop of WoW: Forever, and where each one goes. Planned layers: flight masters, mount vendors, recipe vendors.
 
-## Stops
+No timetable, no timer, no live position of the transports: only where the stops are and their destinations.
 
-- One icon per stop. A stop with several routes leaving from the same spot (a zeppelin tower) is one icon listing every destination.
-- The icon is a ring in the faction's colour (blue Alliance, red Horde, gold both factions) with the transport's art in its centre.
-- Shown on the stop's zone map and its parent maps (a city's stop on the zone around it). Also on the continent maps unless `/fmap continent` turns that off.
-- Shown on the minimap, in the stop's zone and its parent zone, unless `/fmap minimap` turns that off. Icons out of the minimap's range are not shown (no floating on the edge).
+## Layers
 
-## Who sees what
+A layer is one kind of point (transports, flight masters…). Every layer has the same base behaviour, described here; each layer's own rules are in its section below.
 
-- The player's faction's stops and both factions' stops. The other faction's stops only with `/fmap faction`.
-- Skyborne-only stops (the Skyborne portal in the Violet Citadel) only on Skyborne characters, or on every character with `/fmap skyborne`.
-- Each kind (boat, zeppelin, skycutter, tram, portal) can be hidden: `/fmap boat`, etc.
+### Icons
 
-## Tooltip
+- One icon per point: a ring in the faction's colour (blue Alliance, red Horde, gold both factions) with the layer's art for that point in its centre.
+- Shown on the point's zone map and its parent maps (a city's point on the zone around it), and on the continent maps unless that layer's continent setting is off.
+- Shown on the minimap, in the point's zone and its parent zone, unless that layer's minimap setting is off. Icons out of the minimap's range are not shown (no floating on the edge).
+- The icon scale (0.5 to 3, default 1.4) is shared by every layer.
 
-On mouse-over:
+### Who sees what
 
-1. The place, from the game (`C_Map.GetAreaInfo`), so in the client's language; "X zeppelin tower" for a tower.
-2. The faction line: Alliance, Horde or both factions, with "Skyborne only" when it applies.
-3. One line per destination: "Boat to <place>", with the destination's zone on the right.
-4. For the circuit boat (Auberdine, Menethil Harbor, Southshore): "Then: <the stop after>".
-5. "New in WoW: Forever" for routes the original game did not have.
-6. The zone and the coordinates, and the right-click hint.
+- A disabled layer shows nothing.
+- The player's faction's points and both factions' points. The other faction's points only when that layer's "other faction" setting is on.
+- Then the layer's own filters.
 
-Right-click on a world map icon sets a waypoint on the stop: a TomTom waypoint when TomTom is loaded, the game's own waypoint otherwise. The waypoint is named after the route ("Boat to Auberdine") when the stop has one route, after the place otherwise.
+### Tooltip
 
-## Settings
+1. The layer's title for the point.
+2. The faction line: Alliance, Horde or both factions.
+3. The layer's own lines.
+4. A blank line, the zone and the coordinates, and the right-click hint.
 
-Account-wide (`ForeverMapDB.settings`): minimap icons, continent maps, other faction, Skyborne routes on every character, the kinds shown, the icon scale (0.5 to 3, default 1.4). Missing or invalid values are replaced by their defaults at login.
+Right-click on a world map icon sets a waypoint on the point: a TomTom waypoint when TomTom is loaded, the game's own waypoint otherwise. Its name is the layer's waypoint name, or the title.
 
-## Commands
+### Settings
+
+Account-wide, `ForeverMapDB.settings`:
+
+- `scale`: the icon scale.
+- `layers[<layer id>]`: `enabled`, `minimap`, `continent`, `otherFaction` (default on, on, on, off), plus the layer's own settings.
+
+Missing or invalid values are replaced by their defaults at login. Settings of a layer that no longer exists are kept, unused.
+
+### Commands
 
 | Command | |
 | --- | --- |
-| `/fmap` | help |
-| `/fmap minimap` | minimap icons on or off |
-| `/fmap continent` | icons on the continent maps on or off |
-| `/fmap faction` | the other faction's routes on or off |
-| `/fmap skyborne` | Skyborne-only routes on every character on or off |
-| `/fmap boat`, `zeppelin`, `skycutter`, `tram`, `portal` | show or hide that kind |
+| `/fmap` | help, listing the layers |
+| `/fmap <layer>` | that layer on or off |
+| `/fmap <layer> minimap` | that layer's minimap icons on or off |
+| `/fmap <layer> continent` | that layer's icons on the continent maps on or off |
+| `/fmap <layer> faction` | that layer's other-faction points on or off |
+| `/fmap <layer> <other word>` | the layer's own commands; an unknown word prints the layer's help |
 | `/fmap scale <0.5-3>` | icon size |
-| `/fmap reset` | default settings |
+| `/fmap reset` | default settings, every layer |
 
-## Data
+## Layer: transports
 
-`ForeverMap/Data.lua` lists the stops: zone map ID, position in percent, kind, faction, the place's AreaTable ID with an English fallback name, and the destinations. Positions of the routes the original game had agree between independent public sources and the game's own transport paths; routes new in WoW: Forever (`new = true`) are checked in game, and a PR changing one says how.
+Id `transports`. Points: `Data/Transports.lua`.
+
+- One point per stop. A stop with several routes leaving from the same spot (a zeppelin tower) is one point listing every destination.
+- Art: a ship, a zeppelin, a skycutter, the tram or a portal, by kind.
+- Own filters: each kind (boat, zeppelin, skycutter, tram, portal) can be hidden. Skyborne-only stops (the Skyborne portal in the Violet Citadel) show only on Skyborne characters, or on every character when `skyborneAll` is on.
+- Title: the place, from the game (`C_Map.GetAreaInfo`), so in the client's language; "X zeppelin tower" for a tower.
+- Own tooltip lines: "Skyborne only" when it applies; one line per destination ("Boat to <place>", the destination's zone on the right); for the circuit boat (Auberdine, Menethil Harbor, Southshore) "Then: <the stop after>"; "New in WoW: Forever" for routes the original game did not have.
+- Waypoint name: the route ("Boat to Auberdine") when the stop has one route, the title otherwise.
+- Own settings: `skyborneAll` (off), `kinds` (all on).
+- Own commands: `/fmap transports skyborne`, `/fmap transports boat|zeppelin|skycutter|tram|portal`.
+
+### Data
+
+Each stop: zone map ID, position in percent, kind, faction, the place's AreaTable ID with an English fallback name, the destinations. Positions of the routes the original game had agree between independent public sources and the game's own transport paths; routes new in WoW: Forever (`new = true`) are checked in game, and a PR changing one says how.
 
 To check in game: stand on the dock and compare with `/run local m=C_Map.GetBestMapForUnit("player") local p=C_Map.GetPlayerMapPosition(m,"player") print(m, p.x*100, p.y*100)`.
+
+## Adding a layer
+
+1. `Data/<Name>.lua`: the points in `ns.DATA.<id>`. Every point has `map`, `x`, `y` (percent) and `side`. Our own data only (see `CLAUDE.md`), or read from the game at run time.
+2. `Layers/<Name>.lua`: the layer table (see the comment at the top of `Layers.lua`), then `ns.RegisterLayer(layer)`.
+3. Both files in `ForeverMap.toc`, data before layer, before `Pins.lua`.
+4. Its label (and help, if it has commands) in `Locales.lua`, English and French.
+5. Specs in `spec/<name>_spec.lua`, and a section in this file.
 
 ## Implementation notes
 
@@ -59,8 +87,9 @@ To check in game: stand on the dock and compare with `/run local m=C_Map.GetBest
 | --- | --- |
 | `Locales.lua` | English and French strings |
 | `Util.lua` | `ns.Try` (calls a game function that may be blocked), `ns.Print` |
-| `Data.lua` | the stops |
-| `Stops.lua` | visibility rules, titles, tooltip lines, waypoint name (no frames: tested in `spec/`) |
+| `Layers.lua` | the layer registry, shared visibility rules, the tooltip's frame, waypoint name, place and map names (no frames: tested in `spec/`) |
+| `Data/<Name>.lua` | a layer's points |
+| `Layers/<Name>.lua` | a layer's own filters, art, title, tooltip lines, settings and commands |
 | `Pins.lua` | the icon frames, HereBeDragons-Pins placement, tooltip display, waypoints |
 | `Core.lua` | settings, the player's faction and race, events, `/fmap` |
 | `Libs/` | LibStub, CallbackHandler-1.0, HereBeDragons-2.0 and -Pins-2.0, vendored (see `Libs/README.md`) |
