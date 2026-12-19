@@ -23,6 +23,7 @@ function ns.InitDB(saved)
   local db = type(saved) == "table" and saved or {}
   local s = type(db.settings) == "table" and db.settings or {}
   if type(s.scale) ~= "number" or s.scale < ns.MIN_SCALE or s.scale > ns.MAX_SCALE then s.scale = DEFAULT_SCALE end
+  if type(s.style) ~= "number" or s.style < 0 or s.style > ns.STYLES then s.style = 1 end
   if type(s.layers) ~= "table" then s.layers = {} end
   for _, layer in ipairs(ns.layers) do
     if type(s.layers[layer.id]) ~= "table" then s.layers[layer.id] = {} end
@@ -96,6 +97,14 @@ function ns.Command(msg)
     end
     ns.settings.scale = n
     ns.Print(L["Icon scale set to %s."]:format(n))
+  elseif cmd == "style" then
+    local n = tonumber(arg)
+    if not n or n ~= math.floor(n) or n < 0 or n > ns.STYLES then
+      ns.Print(L["Icon style must be between 0 and %d."]:format(ns.STYLES))
+      return
+    end
+    ns.settings.style = n
+    ns.Print(L["Icon style %d."]:format(n))
   elseif cmd == "reset" then
     ForeverMapDB = ns.InitDB({})
     ns.Print(L["Settings reset."])

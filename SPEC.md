@@ -12,7 +12,14 @@ A layer is one kind of point (transports, flight masters…). Every layer has th
 
 ### Icons
 
-- One icon per point: the layer's art for that point, alone (no ring or frame). Who can use it is in the tooltip.
+- One icon per point, built from the layer's art for that point. Its look is being chosen in game: `/fmap style <0-4>` switches between
+  - 0: the art alone;
+  - 1 (default): round art inside the game's minimap button border, on the minimap background;
+  - 2: round art with a thin border in the faction's colour (blue Alliance, red Horde, gold both);
+  - 3: round art on a dark semi-transparent disc;
+  - 4: the default map's flight point icon in the faction's colour (the art when the client lacks that atlas).
+
+  Once one is chosen, the others and the command go away.
 - Shown on the point's zone map and its parent maps (a city's point on the zone around it), and on the continent maps unless that layer's continent setting is off.
 - Shown on the minimap, in the point's zone and its parent zone, unless that layer's minimap setting is off. Icons out of the minimap's range are not shown (no floating on the edge).
 - The icon scale (0.5 to 3, default 1.4) is shared by every layer.
@@ -37,6 +44,7 @@ Right-click on a world map icon sets a waypoint on the point: a TomTom waypoint 
 Account-wide, `ForeverMapDB.settings`:
 
 - `scale`: the icon scale.
+- `style`: the icon style (temporary).
 - `layers[<layer id>]`: `enabled`, `minimap`, `continent`, `otherFaction` (default on, on, on, off), plus the layer's own settings.
 
 Missing or invalid values are replaced by their defaults at login. Settings of a layer that no longer exists are kept, unused.
@@ -52,6 +60,7 @@ Missing or invalid values are replaced by their defaults at login. Settings of a
 | `/fmap <layer> faction` | that layer's other-faction points on or off |
 | `/fmap <layer> <other word>` | the layer's own commands; an unknown word prints the layer's help |
 | `/fmap scale <0.5-3>` | icon size |
+| `/fmap style <0-4>` | icon style (temporary, see Icons) |
 | `/fmap reset` | default settings, every layer |
 
 ## Layer: transports

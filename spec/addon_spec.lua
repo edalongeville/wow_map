@@ -89,6 +89,20 @@ describe("/fmap", function()
     assert.is_true(ForeverMapDB.settings.layers.transports.continent)
   end)
 
+  it("switches the icon style, within 0-4", function()
+    local ns = H.login()
+    assert.are.equal(1, ns.settings.style)
+    for n = 0, 4 do
+      SlashCmdList.FOREVERMAP("style " .. n)
+      assert.are.equal(n, ns.settings.style)
+      assert.is_true(#H.pins.world > 0)
+    end
+    SlashCmdList.FOREVERMAP("style 5")
+    assert.are.equal(4, ns.settings.style)
+    SlashCmdList.FOREVERMAP("style 1.5")
+    assert.are.equal(4, ns.settings.style)
+  end)
+
   it("prints the help for an unknown command", function()
     H.login()
     SlashCmdList.FOREVERMAP("")
