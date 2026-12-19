@@ -65,7 +65,9 @@ local function Help(layer)
 end
 
 -- Returns whether a setting changed.
-local function LayerCommand(layer, word)
+local function LayerCommand(layer, arg)
+  local word, rest = arg:match("^(%S*)%s*(.-)$")
+  word = word:lower()
   local ls = ns.settings.layers[layer.id]
   local name = L[layer.label]
   local shared = SHARED_COMMANDS[word]
@@ -76,7 +78,7 @@ local function LayerCommand(layer, word)
     ls[shared.key] = not ls[shared.key]
     ns.Print(L["%s: %s."]:format(name .. " - " .. L[shared.label], OnOff(ls[shared.key])))
   elseif layer.commands and layer.commands[word] then
-    ns.Print(name .. " - " .. layer.commands[word](ls))
+    ns.Print(name .. " - " .. layer.commands[word](ls, rest))
   else
     Help(layer)
     return false
@@ -85,7 +87,8 @@ local function LayerCommand(layer, word)
 end
 
 function ns.Command(msg)
-  local cmd, arg = (msg or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
+  local cmd, arg = (msg or ""):match("^%s*(%S*)%s*(.-)%s*$")
+  cmd = cmd:lower()
   local layer = ns.Layer(cmd)
   if layer then
     if not LayerCommand(layer, arg) then return end

@@ -33,6 +33,8 @@ local base = {
   ["Icon scale must be between %s and %s."] = "Icon scale must be between %s and %s.",
   ["Settings reset."] = "Settings reset.",
   ["Icon style %d."] = "Icon style %d.",
+  ["TRY_HELP"] = "/fmap transports try <boat|zeppelin|skycutter|tram|portal> <file ID, texture path or atlas name>: "
+    .. "try another icon. Without a texture: back to the default.",
   ["Icon style must be between 0 and %d."] = "Icon style must be between 0 and %d.",
   ["on"] = "on",
   ["off"] = "off",
@@ -72,6 +74,8 @@ local frFR = {
   ["Icon scale must be between %s and %s."] = "La taille des icônes doit être entre %s et %s.",
   ["Settings reset."] = "Réglages réinitialisés.",
   ["Icon style %d."] = "Style d'icône %d.",
+  ["TRY_HELP"] = "/fmap transports try <boat|zeppelin|skycutter|tram|portal> <ID de fichier, chemin ou nom d'atlas> : "
+    .. "essayer une autre icône. Sans texture : retour à l'icône par défaut.",
   ["Icon style must be between 0 and %d."] = "Le style d'icône doit être entre 0 et %d.",
   ["on"] = "activé",
   ["off"] = "désactivé",

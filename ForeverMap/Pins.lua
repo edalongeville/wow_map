@@ -67,10 +67,19 @@ local function Round(tex)
 end
 
 -- zoom: how much of the art's edge to crop (0.08 cuts the frame painted into icon art)
+-- A layer's art is a file ID, a texture path (with a backslash) or an atlas name.
 local function Art(f, zoom)
-  zoom = zoom or 0.08
   local tex = f:CreateTexture(nil, "ARTWORK")
-  tex:SetTexture(f.layer.Art(f.point))
+  local art = f.layer.Art(f.point)
+  if type(art) == "string" and not art:find("\\", 1, true) then
+    if tex.SetAtlas and C_Texture and ns.Try(C_Texture.GetAtlasInfo, art) then
+      tex:SetAtlas(art)
+      return tex -- atlases have no painted frame to crop
+    end
+    art = nil
+  end
+  zoom = zoom or 0.08
+  tex:SetTexture(art)
   tex:SetTexCoord(zoom, 1 - zoom, zoom, 1 - zoom)
   return tex
 end
@@ -152,6 +161,14 @@ end
 
 -- One frame per point and per place (a frame can't be on the world map and the minimap at once).
 local icons = { world = {}, minimap = {} }
+
+-- Drops every icon frame, so the next refresh makes them again (after a layer's art changed).
+function ns.ResetIcons()
+  for _, byPoint in pairs(icons) do
+    for _, f in pairs(byPoint) do f:Hide() end
+  end
+  icons = { world = {}, minimap = {} }
+end
 
 local function Icon(layer, point, where)
   local f = icons[where][point]

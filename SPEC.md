@@ -20,6 +20,7 @@ A layer is one kind of point (transports, flight masters…). Every layer has th
   - 4: the default map's flight point icon in the faction's colour (the art when the client lacks that atlas).
 
   Once one is chosen, the others and the command go away.
+- A layer's art is a file ID, a texture path or an atlas name (atlases are shown whole, other art has its painted frame cropped).
 - Shown on the point's zone map and its parent maps (a city's point on the zone around it), and on the continent maps unless that layer's continent setting is off.
 - Shown on the minimap, in the point's zone and its parent zone, unless that layer's minimap setting is off. Icons out of the minimap's range are not shown (no floating on the edge).
 - The icon scale (0.5 to 3, default 1.4) is shared by every layer.
@@ -73,8 +74,8 @@ Id `transports`. Points: `Data/Transports.lua`.
 - Title: the place, from the game (`C_Map.GetAreaInfo`), so in the client's language; "X zeppelin tower" for a tower.
 - Own tooltip lines: "Skyborne only" when it applies; one line per destination ("Boat to <place>", the destination's zone on the right); for the circuit boat (Auberdine, Menethil Harbor, Southshore) "Then: <the stop after>".
 - Waypoint name: the route ("Boat to Auberdine") when the stop has one route, the title otherwise.
-- Own settings: `skyborneAll` (off), `kinds` (all on).
-- Own commands: `/fmap transports skyborne`, `/fmap transports boat|zeppelin|skycutter|tram|portal`.
+- Own settings: `skyborneAll` (off), `kinds` (all on), `art` (kind → art tried in game, empty).
+- Own commands: `/fmap transports skyborne`, `/fmap transports boat|zeppelin|skycutter|tram|portal`, and, while the icons are being chosen, `/fmap transports try <kind> <file ID | texture path | atlas name>` (no texture: back to the default), saved in `art`.
 
 ### Data
 
