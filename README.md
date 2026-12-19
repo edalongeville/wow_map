@@ -10,8 +10,8 @@ The addon is still being tested.
 
 ## Features
 
-- An icon on every stop, in the faction's colour (blue Alliance, red Horde, gold both)
-- Tooltip: the place, who can use it, every destination ("Boat to Auberdine") with its zone, the next stop on the Auberdine / Menethil Harbor / Southshore circuit, and the routes new in WoW: Forever
+- An icon on every stop: a ship, a zeppelin, a skycutter, the tram or a portal
+- Tooltip: the place, who can use it, every destination ("Boat to Auberdine") with its zone, and the next stop on the Auberdine / Menethil Harbor / Southshore circuit
 - Right-click an icon on the world map to set a waypoint (TomTom if you have it, the game's own waypoint otherwise)
 - Only your faction's routes by default; the other faction's and the Skyborne-only routes on request
 

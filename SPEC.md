@@ -12,7 +12,7 @@ A layer is one kind of point (transports, flight masters…). Every layer has th
 
 ### Icons
 
-- One icon per point: a ring in the faction's colour (blue Alliance, red Horde, gold both factions) with the layer's art for that point in its centre.
+- One icon per point: the layer's art for that point, alone (no ring or frame). Who can use it is in the tooltip.
 - Shown on the point's zone map and its parent maps (a city's point on the zone around it), and on the continent maps unless that layer's continent setting is off.
 - Shown on the minimap, in the point's zone and its parent zone, unless that layer's minimap setting is off. Icons out of the minimap's range are not shown (no floating on the edge).
 - The icon scale (0.5 to 3, default 1.4) is shared by every layer.
@@ -62,14 +62,14 @@ Id `transports`. Points: `Data/Transports.lua`.
 - Art: a ship, a zeppelin, a skycutter, the tram or a portal, by kind.
 - Own filters: each kind (boat, zeppelin, skycutter, tram, portal) can be hidden. Skyborne-only stops (the Skyborne portal in the Violet Citadel) show only on Skyborne characters, or on every character when `skyborneAll` is on.
 - Title: the place, from the game (`C_Map.GetAreaInfo`), so in the client's language; "X zeppelin tower" for a tower.
-- Own tooltip lines: "Skyborne only" when it applies; one line per destination ("Boat to <place>", the destination's zone on the right); for the circuit boat (Auberdine, Menethil Harbor, Southshore) "Then: <the stop after>"; "New in WoW: Forever" for routes the original game did not have.
+- Own tooltip lines: "Skyborne only" when it applies; one line per destination ("Boat to <place>", the destination's zone on the right); for the circuit boat (Auberdine, Menethil Harbor, Southshore) "Then: <the stop after>".
 - Waypoint name: the route ("Boat to Auberdine") when the stop has one route, the title otherwise.
 - Own settings: `skyborneAll` (off), `kinds` (all on).
 - Own commands: `/fmap transports skyborne`, `/fmap transports boat|zeppelin|skycutter|tram|portal`.
 
 ### Data
 
-Each stop: zone map ID, position in percent, kind, faction, the place's AreaTable ID with an English fallback name, the destinations. Positions of the routes the original game had agree between independent public sources and the game's own transport paths; routes new in WoW: Forever (`new = true`) are checked in game, and a PR changing one says how.
+Each stop: zone map ID, position in percent, kind, faction, the place's AreaTable ID with an English fallback name, the destinations. Positions of the routes the original game had agree between independent public sources and the game's own transport paths; routes new in WoW: Forever (`new = true`, not shown in game: it only marks the positions to check) are checked in game, and a PR changing one says how.
 
 To check in game: stand on the dock and compare with `/run local m=C_Map.GetBestMapForUnit("player") local p=C_Map.GetPlayerMapPosition(m,"player") print(m, p.x*100, p.y*100)`.
 

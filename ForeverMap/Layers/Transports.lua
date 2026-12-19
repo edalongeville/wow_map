@@ -9,7 +9,7 @@ local ROUTE = {
   boat = "Boat to %s", zeppelin = "Zeppelin to %s", skycutter = "Skycutter to %s",
   tram = "Tram to %s", portal = "Portal to %s",
 }
--- The art in the icon's centre (file IDs in the Forever client).
+-- The icon of each kind (file IDs in the Forever client).
 local ART = { boat = 1126431, zeppelin = 134512, skycutter = 1634245, tram = 237429, portal = 135748 }
 
 local function OnOff(v) return v and L["on"] or L["off"] end
@@ -54,7 +54,6 @@ function layer.Lines(stop)
   if stop.next then
     lines[#lines + 1] = ns.Line(L["Then: %s"]:format(ns.AreaName(stop.next.area, stop.next.name)), 0.9, 0.9, 0.9, true)
   end
-  if stop.new then lines[#lines + 1] = ns.Line(L["New in WoW: Forever"], 0.3, 1, 0.3) end
   return lines
 end
 

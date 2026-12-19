@@ -10,7 +10,7 @@
 --   defaults = optional, its own settings on top of the shared ones (see SHARED_DEFAULTS),
 --   commands = optional, { [word] = function(layerSettings) return message end } for /fmap <id> <word>,
 --   IsVisible(point, layerSettings, player) = optional, the layer's own filter (after the shared ones),
---   Art(point)       = texture (file ID or path) shown in the icon's centre,
+--   Art(point)       = texture (file ID or path): the icon itself,
 --   Title(point)     = the tooltip's first line,
 --   Lines(point)     = the tooltip's lines after the title and the faction line (see ns.Line),
 --   WaypointName(point) = optional, the waypoint's name (default: the title),
