@@ -66,10 +66,12 @@ local function Round(tex)
   if tex.SetMask then ns.Try(tex.SetMask, tex, ROUND_MASK) end
 end
 
-local function Art(f, layerName)
-  local tex = f:CreateTexture(nil, layerName or "ARTWORK")
+-- zoom: how much of the art's edge to crop (0.08 cuts the frame painted into icon art)
+local function Art(f, zoom)
+  zoom = zoom or 0.08
+  local tex = f:CreateTexture(nil, "ARTWORK")
   tex:SetTexture(f.layer.Art(f.point))
-  tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+  tex:SetTexCoord(zoom, 1 - zoom, zoom, 1 - zoom)
   return tex
 end
 
@@ -83,15 +85,15 @@ local BUILD = {
   [1] = function(f)
     local back = f:CreateTexture(nil, "BACKGROUND")
     back:SetTexture(TRACKING_BACKGROUND)
-    local art = Art(f)
+    local art = Art(f, 0.18) -- zoomed in: the round mask and the small size lose the edges anyway
     Round(art)
     local border = f:CreateTexture(nil, "OVERLAY")
     border:SetTexture(TRACKING_BORDER)
     return { back, art, border }, function(size)
       back:SetPoint("TOPLEFT", size * 0.1, -size * 0.1)
       back:SetPoint("BOTTOMRIGHT", -size * 0.1, size * 0.1)
-      art:SetPoint("TOPLEFT", size * 0.18, -size * 0.18)
-      art:SetPoint("BOTTOMRIGHT", -size * 0.18, size * 0.18)
+      art:SetPoint("TOPLEFT", size * 0.12, -size * 0.12)
+      art:SetPoint("BOTTOMRIGHT", -size * 0.12, size * 0.12)
       -- the border texture's ring sits in its top-left part: 31 of its 54 pixels wide
       border:SetPoint("TOPLEFT")
       border:SetSize(size * 54 / 31, size * 54 / 31)
