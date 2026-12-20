@@ -18,6 +18,10 @@ A layer is one kind of point (transports, flight masters…). Every layer has th
 - Shown on the minimap, in the point's zone and its parent zone, unless that layer's minimap setting is off. Icons out of the minimap's range are not shown (no floating on the edge).
 - The icon scale (0.5 to 3, default 1.4) is shared by every layer.
 
+### Nearby points
+
+Visible points of a layer less than 300 yards apart on the ground (Auberdine's three docks, Menethil Harbor's two, Dalaran's skycutter and portals) show as one icon, placed at the first of them in the data, coloured for both factions when its points are not all of one faction. Its tooltip lists every point's lines: the title once when they all have the same title, each title before its lines otherwise. When the game gives no world position for a point, it is grouped with points of the same zone map less than 3% away.
+
 ### Who sees what
 
 - A disabled layer shows nothing.
@@ -26,7 +30,7 @@ A layer is one kind of point (transports, flight masters…). Every layer has th
 
 ### Tooltip
 
-Short on purpose: the layer's title for the point, then the layer's own lines. No faction line (the icon's colour says it), no zone or coordinates, no click action.
+Short on purpose: the layer's title for the point, then the layer's own lines (for a group of nearby points, see above). No faction line (the icon's colour says it), no zone or coordinates, no click action.
 
 ### Settings
 
@@ -82,7 +86,7 @@ To check in game: stand on the dock and compare with `/run local m=C_Map.GetBest
 | --- | --- |
 | `Locales.lua` | English and French strings |
 | `Util.lua` | `ns.Try` (calls a game function that may be blocked), `ns.Print` |
-| `Layers.lua` | the layer registry, shared visibility rules, the tooltip's title, place and map names (no frames: tested in `spec/`) |
+| `Layers.lua` | the layer registry, shared visibility rules, grouping nearby points, the tooltip, place and map names (no frames: tested in `spec/`) |
 | `Data/<Name>.lua` | a layer's points |
 | `Layers/<Name>.lua` | a layer's own filters, art, title, tooltip lines, settings and commands |
 | `Pins.lua` | the icon frames, HereBeDragons-Pins placement, tooltip display |

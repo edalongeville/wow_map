@@ -76,8 +76,54 @@ function ns.IsVisible(layer, point, settings, player)
   return true
 end
 
-function ns.TooltipLines(layer, point)
-  local lines = { ns.Line(layer.Title(point), 1, 1, 1) }
-  for _, line in ipairs(layer.Lines(point)) do lines[#lines + 1] = line end
+---------------------------------------------------------------------------------------------------
+-- Grouping: points close together on the ground show as one icon
+
+ns.GROUP_RADIUS = 300 -- yards
+
+-- points: visible points of one layer, in data order. WorldPos(point) returns x, y (yards) and an
+-- instance ID, or nil when unknown (such a point is only grouped with points of the same map that
+-- are within 3% of it). Returns groups: { map, x, y, side, points }, placed at their first point.
+function ns.Group(points, WorldPos, radius)
+  radius = radius or ns.GROUP_RADIUS
+  local groups = {}
+  for _, p in ipairs(points) do
+    local wx, wy, inst = WorldPos(p)
+    local home
+    for _, g in ipairs(groups) do
+      local close
+      if wx and g.wx then
+        close = inst == g.inst and (wx - g.wx) ^ 2 + (wy - g.wy) ^ 2 <= radius ^ 2
+      else
+        close = p.map == g.map and (p.x - g.x) ^ 2 + (p.y - g.y) ^ 2 <= 9
+      end
+      if close then
+        home = g
+        break
+      end
+    end
+    if home then
+      home.points[#home.points + 1] = p
+      if home.side ~= p.side then home.side = "N" end
+    else
+      groups[#groups + 1] = { map = p.map, x = p.x, y = p.y, side = p.side, points = { p }, wx = wx, wy = wy, inst = inst }
+    end
+  end
+  return groups
+end
+
+-- A group's tooltip: the title once when every point has the same one (Auberdine's three docks),
+-- each point's title before its lines otherwise.
+function ns.TooltipLines(layer, group)
+  local lines = {}
+  local titles, same = {}, true
+  for i, p in ipairs(group.points) do
+    titles[i] = layer.Title(p)
+    if titles[i] ~= titles[1] then same = false end
+  end
+  for i, p in ipairs(group.points) do
+    if i == 1 or not same then lines[#lines + 1] = ns.Line(titles[i], 1, 1, 1) end
+    for _, line in ipairs(layer.Lines(p)) do lines[#lines + 1] = line end
+  end
   return lines
 end

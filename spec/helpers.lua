@@ -48,11 +48,14 @@ function M.load(opts)
     RemoveAllWorldMapIcons = function() M.pins.world = {} end,
     RemoveAllMinimapIcons = function() M.pins.minimap = {} end,
     AddWorldMapIconMap = function(_, _, icon, map, x, y, flag)
-      M.pins.world[#M.pins.world + 1] = { stop = icon.point, layer = icon.layer, map = map, x = x, y = y, flag = flag }
+      M.pins.world[#M.pins.world + 1] = { stop = icon.group.points[1], group = icon.group, layer = icon.layer,
+        map = map, x = x, y = y, flag = flag }
     end,
     AddMinimapIconMap = function(_, _, icon, map, x, y)
-      M.pins.minimap[#M.pins.minimap + 1] = { stop = icon.point, map = map, x = x, y = y }
+      M.pins.minimap[#M.pins.minimap + 1] = { stop = icon.group.points[1], group = icon.group, map = map, x = x, y = y }
     end,
+    -- every zone is a 5000-yard square in its own instance
+    GetWorldCoordinatesFromZone = function(_, x, y, map) return x * 5000, y * 5000, map end,
   }
   _G.LibStub = function() return pinsLib end
 

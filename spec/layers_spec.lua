@@ -92,3 +92,42 @@ describe("locales", function()
     end
   end)
 end)
+
+describe("grouping", function()
+  local ns = H.load()
+  local function pos(p) return p.wx, p.wy, p.inst end
+  local function pt(t) t.map, t.x, t.y, t.side = t.map or 1, t.x or 50, t.y or 50, t.side or "A"; return t end
+
+  it("puts points within the radius together, at the first one's place", function()
+    local a = pt({ wx = 0, wy = 0, inst = 0 })
+    local b = pt({ wx = 200, wy = 100, inst = 0, x = 51 })
+    local c = pt({ wx = 1000, wy = 0, inst = 0, x = 60 })
+    local groups = ns.Group({ a, b, c }, pos)
+    assert.are.equal(2, #groups)
+    assert.are.same({ a, b }, groups[1].points)
+    assert.are.equal(50, groups[1].x)
+    assert.are.same({ c }, groups[2].points)
+  end)
+
+  it("keeps apart points of different instances", function()
+    local groups = ns.Group({ pt({ wx = 0, wy = 0, inst = 0 }), pt({ wx = 0, wy = 0, inst = 1 }) }, pos)
+    assert.are.equal(2, #groups)
+  end)
+
+  it("falls back to map positions when world positions are unknown", function()
+    local groups = ns.Group({ pt({ x = 10, y = 10 }), pt({ x = 11, y = 12 }), pt({ x = 20, y = 10 }),
+      pt({ map = 2, x = 10, y = 10 }) }, pos)
+    assert.are.equal(3, #groups)
+  end)
+
+  it("colours a mixed group as both factions", function()
+    local groups = ns.Group({ pt({ wx = 0, wy = 0, inst = 0 }), pt({ wx = 1, wy = 0, inst = 0, side = "H" }) }, pos)
+    assert.are.equal("N", groups[1].side)
+  end)
+
+  it("shows each title when the grouped points have different ones", function()
+    local layer = { Title = function(p) return p.title end, Lines = function(p) return { ns.Line(p.line) } end }
+    local lines = ns.TooltipLines(layer, { points = { { title = "A", line = "1" }, { title = "B", line = "2" } } })
+    assert.are.same({ "A", "1", "B", "2" }, { lines[1][1], lines[2][1], lines[3][1], lines[4][1] })
+  end)
+end)

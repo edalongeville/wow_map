@@ -1,5 +1,13 @@
 local H = require("spec.helpers")
 
+-- whether any point of a pin's group passes pred
+local function any(pin, pred)
+  for _, p in ipairs(pin.group.points) do
+    if pred(p) then return true end
+  end
+  return false
+end
+
 local function count(list, pred)
   local n = 0
   for _, e in ipairs(list) do
@@ -27,8 +35,8 @@ describe("pins", function()
     H.login({ faction = "Alliance" })
     assert.is_true(#H.pins.world > 0)
     assert.are.equal(#H.pins.world, #H.pins.minimap)
-    assert.are.equal(0, count(H.pins.world, function(p) return p.stop.side == "H" end))
-    assert.are.equal(0, count(H.pins.world, function(p) return p.stop.skyborne end))
+    assert.are.equal(0, count(H.pins.world, function(pin) return any(pin, function(p) return p.side == "H" end) end))
+    assert.are.equal(0, count(H.pins.world, function(pin) return any(pin, function(p) return p.skyborne end) end))
     for _, p in ipairs(H.pins.world) do
       assert.is_true(p.x > 0 and p.x < 1 and p.y > 0 and p.y < 1)
       assert.are.equal(2, p.flag) -- continent maps on by default
@@ -37,7 +45,7 @@ describe("pins", function()
 
   it("shows Skyborne-only stops to a Skyborne character", function()
     H.login({ faction = "Alliance", race = "Skyborne" })
-    assert.is_true(count(H.pins.world, function(p) return p.stop.skyborne end) > 0)
+    assert.is_true(count(H.pins.world, function(pin) return any(pin, function(p) return p.skyborne end) end) > 0)
   end)
 end)
 
@@ -62,13 +70,13 @@ describe("/fmap", function()
   it("toggles the other faction's routes", function()
     H.login({ faction = "Alliance" })
     SlashCmdList.FOREVERMAP("transports faction")
-    assert.is_true(count(H.pins.world, function(p) return p.stop.side == "H" end) > 0)
+    assert.is_true(count(H.pins.world, function(pin) return any(pin, function(p) return p.side == "H" end) end) > 0)
   end)
 
   it("hides a kind", function()
     H.login()
     SlashCmdList.FOREVERMAP("transports tram")
-    assert.are.equal(0, count(H.pins.world, function(p) return p.stop.kind == "tram" end))
+    assert.are.equal(0, count(H.pins.world, function(pin) return any(pin, function(p) return p.kind == "tram" end) end))
   end)
 
   it("limits the icon scale", function()
