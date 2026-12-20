@@ -14,7 +14,7 @@ local function newFrame()
   function methods.CreateTexture()
     return setmetatable({}, { __index = function() return function() end end })
   end
-  for _, name in ipairs({ "EnableMouse", "RegisterForClicks", "SetSize", "SetPoint", "SetAllPoints", "Hide", "Show" }) do
+  for _, name in ipairs({ "EnableMouse", "RegisterForClicks", "SetSize", "SetPoint", "SetAllPoints", "Hide", "Show", "SetAlpha" }) do
     methods[name] = function() end
   end
   function methods.GetCenter() return 0 end

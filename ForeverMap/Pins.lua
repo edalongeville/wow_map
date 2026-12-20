@@ -11,6 +11,7 @@ local RING_FALLBACK = "Interface\\Minimap\\Tracking\\FlightMaster"
 local BASE_SIZE = { world = 20.16, minimap = 21.6 }
 local DISC = "Interface\\AddOns\\ForeverMap\\Media\\disc"
 local DARK = 0.35 -- how bright the disc stays under art
+local ALPHA = 0.75 -- the whole icon's opacity
 
 local function ShowTooltip(frame)
   GameTooltip:SetOwner(frame, (frame:GetCenter() or 0) > (UIParent:GetCenter() or 0) and "ANCHOR_LEFT" or "ANCHOR_RIGHT")
@@ -80,6 +81,7 @@ local function Icon(layer, group, where)
   f.group = group
   local size = BASE_SIZE[where] * ns.settings.scale
   f:SetSize(size, size)
+  f:SetAlpha(ALPHA)
   f.disc:SetSize(size * 0.5, size * 0.5)
   if f.art then f.art:SetSize(size * 0.4, size * 0.4) end
   return f
