@@ -81,7 +81,7 @@ local function Icon(layer, group, where)
   local size = BASE_SIZE[where] * ns.settings.scale
   f:SetSize(size, size)
   f.disc:SetSize(size * 0.5, size * 0.5)
-  if f.art then f.art:SetSize(size * 0.625, size * 0.625) end
+  if f.art then f.art:SetSize(size * 0.75, size * 0.75) end
   return f
 end
 
