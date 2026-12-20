@@ -8,7 +8,7 @@ local HBDPins = LibStub("HereBeDragons-Pins-2.0")
 -- The ring, in the faction's colour: blue Alliance, red Horde, gold both factions.
 local RING_ATLAS = { A = "TaxiNode_Continent_Alliance", H = "TaxiNode_Continent_Horde", N = "TaxiNode_Continent_Neutral" }
 local RING_FALLBACK = "Interface\\Minimap\\Tracking\\FlightMaster"
-local BASE_SIZE = { world = 11.2, minimap = 12 }
+local BASE_SIZE = { world = 16.8, minimap = 18 }
 local DISC = "Interface\\AddOns\\ForeverMap\\Media\\disc"
 local DARK = 0.35 -- how bright the disc stays under art
 
@@ -81,7 +81,7 @@ local function Icon(layer, group, where)
   local size = BASE_SIZE[where] * ns.settings.scale
   f:SetSize(size, size)
   f.disc:SetSize(size * 0.5, size * 0.5)
-  if f.art then f.art:SetSize(size * 0.75, size * 0.75) end
+  if f.art then f.art:SetSize(size * 0.5, size * 0.5) end
   return f
 end
 
