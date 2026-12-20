@@ -1,14 +1,13 @@
 -- The icons of every layer on the world map, the continent maps and the minimap
--- (HereBeDragons-Pins), their tooltip and the right-click waypoint.
+-- (HereBeDragons-Pins), and their tooltip.
 local ADDON, ns = ...
-local L = ns.L
 
 local HBDPins = LibStub("HereBeDragons-Pins-2.0")
 
 -- The ring, in the faction's colour: blue Alliance, red Horde, gold both factions.
 local RING_ATLAS = { A = "TaxiNode_Continent_Alliance", H = "TaxiNode_Continent_Horde", N = "TaxiNode_Continent_Neutral" }
 local RING_FALLBACK = "Interface\\Minimap\\Tracking\\FlightMaster"
-local BASE_SIZE = { world = 16, minimap = 12 }
+local BASE_SIZE = { world = 11.2, minimap = 12 }
 local DISC = "Interface\\AddOns\\ForeverMap\\Media\\disc"
 
 local function ShowTooltip(frame)
@@ -23,28 +22,10 @@ local function ShowTooltip(frame)
   GameTooltip:Show()
 end
 
-local function SetWaypoint(layer, point)
-  local x, y = point.x / 100, point.y / 100
-  local name = ns.WaypointName(layer, point)
-  local tomtom = _G.TomTom
-  if tomtom and tomtom.AddWaypoint then
-    tomtom:AddWaypoint(point.map, x, y, { title = name, from = ADDON, persistent = nil, minimap = true, world = true })
-    return
-  end
-  if C_Map and ns.Try(C_Map.CanSetUserWaypointOnMap, point.map) and UiMapPoint then
-    ns.Try(C_Map.SetUserWaypoint, UiMapPoint.CreateFromCoordinates(point.map, x, y))
-    if C_SuperTrack then ns.Try(C_SuperTrack.SetSuperTrackedUserWaypoint, true) end
-    ns.Print(L["Waypoint set: %s"]:format(name))
-  else
-    ns.Print(L["No waypoint can be set on this map."])
-  end
-end
-
 local function NewIcon(layer, point)
   local f = CreateFrame("Button", nil, UIParent)
   f.layer, f.point = layer, point
   f:EnableMouse(true)
-  f:RegisterForClicks("RightButtonUp")
   f.ring = f:CreateTexture(nil, "BACKGROUND")
   f.ring:SetAllPoints()
   local atlas = RING_ATLAS[point.side] or RING_ATLAS.N
@@ -67,9 +48,6 @@ local function NewIcon(layer, point)
   end
   f:SetScript("OnEnter", ShowTooltip)
   f:SetScript("OnLeave", function() GameTooltip:Hide() end)
-  f:SetScript("OnClick", function(self, button)
-    if button == "RightButton" then SetWaypoint(self.layer, self.point) end
-  end)
   return f
 end
 

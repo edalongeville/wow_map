@@ -13,11 +13,9 @@
 --   Art(point)       = optional, texture (file ID or path) inside the icon's ring; without it, a disc
 --                      in the point's faction colour,
 --   Title(point)     = the tooltip's first line,
---   Lines(point)     = the tooltip's lines after the title and the faction line (see ns.Line),
---   WaypointName(point) = optional, the waypoint's name (default: the title),
+--   Lines(point)     = the tooltip's lines after the title (see ns.Line),
 -- }
 local _, ns = ...
-local L = ns.L
 
 ns.layers = {}
 local byId = {}
@@ -67,7 +65,7 @@ function ns.DoubleLine(left, right, r, g, b, rr, rg, rb)
 end
 
 ---------------------------------------------------------------------------------------------------
--- What every layer shares: visibility, the tooltip's frame (title, faction, footer), waypoint name
+-- What every layer shares: visibility, the tooltip's title
 
 -- settings: the whole saved settings; player = { side = "A"|"H"|nil, skyborne = bool }
 function ns.IsVisible(layer, point, settings, player)
@@ -78,25 +76,8 @@ function ns.IsVisible(layer, point, settings, player)
   return true
 end
 
-local function SideText(point)
-  if point.side == "A" then return FACTION_ALLIANCE or "Alliance" end
-  if point.side == "H" then return FACTION_HORDE or "Horde" end
-  return L["Both factions"]
-end
-
 function ns.TooltipLines(layer, point)
   local lines = { ns.Line(layer.Title(point), 1, 1, 1) }
-  local r, g, b = ns.SideColor(point.side)
-  lines[2] = ns.Line(SideText(point), r, g, b)
   for _, line in ipairs(layer.Lines(point)) do lines[#lines + 1] = line end
-  lines[#lines + 1] = ns.Line(" ")
-  lines[#lines + 1] = ns.DoubleLine(ns.MapName(point.map), ("%.1f, %.1f"):format(point.x, point.y),
-    0.7, 0.7, 0.7, 0.7, 0.7, 0.7)
-  lines[#lines + 1] = ns.Line(L["Right-click: set a waypoint"], 0.5, 0.8, 1)
   return lines
-end
-
-function ns.WaypointName(layer, point)
-  if layer.WaypointName then return layer.WaypointName(point) end
-  return layer.Title(point)
 end

@@ -66,14 +66,11 @@ describe("transport tooltip", function()
   it("lists the destinations with the game's place names, in French", function()
     local ns = H.load({ locale = "frFR" })
     local lines = ns.TooltipLines(ns.Layer("transports"), circuit(ns))
+    assert.are.equal(3, #lines) -- no faction line, no location, no waypoint hint
     assert.are.equal("Auberdine", lines[1][1])
-    assert.are.equal("Alliance", lines[2][1])
-    assert.are.equal("Bateau vers Port de Menethil", lines[3][1])
-    assert.are.equal("Les Paluns", lines[3].right)
-    assert.are.equal("Escale suivante : Austrivage", lines[4][1])
-    assert.are.equal(" ", lines[5][1])
-    assert.are.equal("Sombrivage", lines[6][1])
-    assert.are.equal("Clic droit : placer un point de navigation", lines[7][1])
+    assert.are.equal("Bateau vers Port de Menethil", lines[2][1])
+    assert.are.equal("Les Paluns", lines[2].right)
+    assert.are.equal("Escale suivante : Austrivage", lines[3][1])
   end)
 
   it("falls back to the English name when the game has none", function()
@@ -83,18 +80,15 @@ describe("transport tooltip", function()
       to = { { area = 999998, name = "Orgrimmar", map = 2 }, { name = "Grom'gol", map = 3 } }, tower = true }
     local lines = ns.TooltipLines(layer, s)
     assert.are.equal("Undercity zeppelin tower", lines[1][1])
-    assert.are.equal("Zeppelin to Orgrimmar", lines[3][1])
-    assert.are.equal("Zeppelin to Grom'gol", lines[4][1])
-    assert.are.equal("Undercity zeppelin tower", ns.WaypointName(layer, s))
-    s.to = { s.to[1] }
-    assert.are.equal("Zeppelin to Orgrimmar", ns.WaypointName(layer, s))
+    assert.are.equal("Zeppelin to Orgrimmar", lines[2][1])
+    assert.are.equal("Zeppelin to Grom'gol", lines[3][1])
   end)
 
   it("says when a stop is for Skyborne only", function()
     local ns = H.load()
     local s = { map = 1, x = 1, y = 1, kind = "portal", side = "A", name = "Citadel", skyborne = true,
       to = { { name = "Stormwind City", map = 2 } } }
-    assert.are.equal("Skyborne only", ns.TooltipLines(ns.Layer("transports"), s)[3][1])
+    assert.are.equal("Skyborne only", ns.TooltipLines(ns.Layer("transports"), s)[2][1])
   end)
 end)
 

@@ -52,12 +52,6 @@ function layer.Lines(stop)
   return lines
 end
 
--- "Boat to Auberdine" for a single route, the place otherwise.
-function layer.WaypointName(stop)
-  if #stop.to == 1 then return RouteText(stop, stop.to[1]) end
-  return layer.Title(stop)
-end
-
 -- /fmap transports skyborne, /fmap transports boat…
 layer.commands = {
   skyborne = function(ls)
