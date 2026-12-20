@@ -19,11 +19,11 @@ end
 describe("saved settings", function()
   it("fills defaults and repairs bad values", function()
     local ns = H.load()
-    local db = ns.InitDB({ settings = { scale = 2, map = { size = 999, alpha = "x", world = true },
+    local db = ns.InitDB({ settings = { scale = 2, map = { size = 999, alpha = "x", world = true, zone = false },
       layers = { transports = { minimap = false, kinds = { boat = false } }, gone = { enabled = false } } } })
     local s = db.settings
     assert.is_nil(s.scale) -- test-build setting dropped
-    assert.are.same({ size = 28, alpha = 75, world = true, continent = true, zone = true }, s.map)
+    assert.are.same({ size = 28, alpha = 75, continent = true, zone = false }, s.map) -- world map setting dropped
     assert.are.same({ enabled = true, size = 30, alpha = 75 }, s.minimap)
     assert.is_nil(s.layers.transports.minimap)
     assert.is_false(s.layers.transports.kinds.boat)
@@ -80,7 +80,7 @@ describe("kinds of map", function()
     H.ns.HookMaps()
   end
 
-  it("shows markers on regional and continent maps, not on the world map, by default", function()
+  it("shows markers on regional and continent maps, never on the world map", function()
     for kind, expected in pairs({ zone = true, continent = true, world = false }) do
       H.login()
       open(kind)
@@ -92,6 +92,9 @@ describe("kinds of map", function()
   it("follows the settings for each kind of map", function()
     H.login({ saved = { settings = { map = { world = true, continent = false } } } })
     open("world")
+    H.ns.RefreshPins()
+    assert.are.equal(0, #H.pins.world)
+    open("zone")
     H.ns.RefreshPins()
     assert.is_true(#H.pins.world > 0)
     open("continent")
@@ -131,21 +134,21 @@ describe("settings page", function()
   it("saves the checkboxes and sliders and redraws the markers", function()
     local ns = H.login({ faction = "Alliance" })
     local boxes, sliders = H.widgets("CheckButton"), H.widgets("Slider")
-    -- checkboxes: world, continent, regional, Alliance, Horde, Neutral, minimap
-    assert.are.equal(7, #boxes)
+    -- checkboxes: continent, regional, Alliance, Horde, Neutral, minimap
+    assert.are.equal(6, #boxes)
     assert.are.equal(4, #sliders)
-    assert.is_false(boxes[1].checked)
-    assert.is_true(boxes[4].checked)
-    assert.is_false(boxes[5].checked)
+    assert.is_true(boxes[1].checked)
+    assert.is_true(boxes[3].checked)
+    assert.is_false(boxes[4].checked)
 
-    boxes[5].checked = true
-    boxes[5]._scripts.OnClick(boxes[5])
+    boxes[4].checked = true
+    boxes[4]._scripts.OnClick(boxes[4])
     assert.is_true(ns.Player().factions.H)
     assert.is_true(ForeverMapCharDB.factions.H)
     assert.is_true(count(H.pins.world, function(pin) return any(pin, function(p) return p.side == "H" end) end) > 0)
 
-    boxes[7].checked = false
-    boxes[7]._scripts.OnClick(boxes[7])
+    boxes[6].checked = false
+    boxes[6]._scripts.OnClick(boxes[6])
     assert.is_false(ns.settings.minimap.enabled)
     assert.are.equal(0, #H.pins.minimap)
 

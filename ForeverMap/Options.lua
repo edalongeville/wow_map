@@ -105,8 +105,7 @@ local function Build()
     function() return s().map.size end, function(v) s().map.size = v end)
   Slider(L["Markers opacity"], ns.LIMITS.alpha, 5, " %",
     function() return s().map.alpha end, function(v) s().map.alpha = v end)
-  for _, kind in ipairs({ { "world", L["Show on the world map"] }, { "continent", L["Show on continent maps"] },
-    { "zone", L["Show on regional maps"] } }) do
+  for _, kind in ipairs({ { "continent", L["Show on continent maps"] }, { "zone", L["Show on regional maps"] } }) do
     Checkbox(kind[2], function() return s().map[kind[1]] end, function(v) s().map[kind[1]] = v end)
     y = y - 28
   end

@@ -3,14 +3,14 @@ local ADDON, ns = ...
 local L = ns.L
 
 -- Account-wide settings (ForeverMapDB.settings):
---   map     = { size (px), alpha (%), world, continent, zone (shown on those map kinds) }
+--   map     = { size (px), alpha (%), continent, zone (shown on those map kinds; never the world map) }
 --   minimap = { enabled, size (px), alpha (%) }
 --   layers  = { [layer id] = { enabled, <layer's own> } }
 -- Per character (ForeverMapCharDB): factions = { A, H, N = shown }, by default the character's
 -- own faction and neutral.
 ns.LIMITS = { size = { 12, 48 }, alpha = { 10, 100 } }
 local DEFAULTS = {
-  map = { size = 28, alpha = 75, world = false, continent = true, zone = true },
+  map = { size = 28, alpha = 75, continent = true, zone = true },
   minimap = { enabled = true, size = 30, alpha = 75 },
 }
 
@@ -37,6 +37,7 @@ function ns.InitDB(saved)
   local s = type(db.settings) == "table" and db.settings or {}
   s.scale = nil -- setting of the test builds, replaced by map/minimap sizes
   Fill(s, DEFAULTS)
+  s.map.world = nil -- markers on the world map were dropped
   for _, part in ipairs({ "map", "minimap" }) do
     Clamp(s[part], "size", ns.LIMITS.size, DEFAULTS[part].size)
     Clamp(s[part], "alpha", ns.LIMITS.alpha, DEFAULTS[part].alpha)

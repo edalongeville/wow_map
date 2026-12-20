@@ -18,7 +18,7 @@ See [SPEC.md](SPEC.md) for the exact rules.
 
 ## Settings
 
-Options → AddOns → ForeverMap, `/fmap`, or the game's add-on menu by the minimap: markers size and opacity, which kinds of map show them (world, continent, regional), which factions (per character: by default yours and neutral), and the minimap markers with their own size and opacity.
+Options → AddOns → ForeverMap, `/fmap`, or the game's add-on menu by the minimap: markers size and opacity, which kinds of map show them (continent, regional; never the world map), which factions (per character: by default yours and neutral), and the minimap markers with their own size and opacity.
 
 ## Commands
 

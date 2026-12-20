@@ -14,7 +14,7 @@ A layer is one kind of point (transports, flight masters…). Every layer has th
 
 - One icon per point: the game's compass ring in the faction's colour, its inside a disc in the faction's colour (blue Alliance, red Horde, yellow both factions). When the layer gives art for the point, the disc is darker (35% brightness) and the art sits on it, 40% of the icon, so a band of the darker disc separates it from the ring.
 - Size and opacity from the settings: on the maps 28 pixels and 75% by default, on the minimap 30 pixels and 75%.
-- On the world map frame, shown on the point's own map and every map above it, by kind of map shown: regional maps (zones, cities, dungeons; on by default), continent maps (on), the world map of Azeroth (off). The kind is checked again each time the map shown changes.
+- On the world map frame, shown on the point's own map and every map above it, by kind of map shown: regional maps (zones, cities, dungeons; on by default) and continent maps (on). Never on the world map of Azeroth. The kind is checked again each time the map shown changes.
 - On the minimap (on by default), in the point's zone and its parent zone. Icons out of the minimap's range are not shown (no floating on the edge).
 
 ### Overlapping icons
@@ -41,7 +41,6 @@ Set on one page of the game's Settings panel (Options → AddOns → ForeverMap)
 | --- | --- | --- |
 | Markers size | 28 px (12–48) | account |
 | Markers opacity | 75% (10–100%, steps of 5) | account |
-| Show on the world map | off | account |
 | Show on continent maps | on | account |
 | Show on regional maps | on | account |
 | Factions shown: Alliance, Horde, Neutral | the character's faction and neutral | character |
@@ -51,7 +50,7 @@ Set on one page of the game's Settings panel (Options → AddOns → ForeverMap)
 
 Every change shows on the maps at once.
 
-Saved as `ForeverMapDB.settings` = `{ map = { size, alpha, world, continent, zone }, minimap = { enabled, size, alpha }, layers = { [layer id] = { enabled, <layer's own> } } }` and `ForeverMapCharDB.factions` = `{ A, H, N }`. Missing, invalid or out-of-range values are replaced by their defaults at login; settings from the test builds (`scale`, per-layer `minimap`, `continent`, `otherFaction`) are dropped. Settings of a layer that no longer exists are kept, unused.
+Saved as `ForeverMapDB.settings` = `{ map = { size, alpha, continent, zone }, minimap = { enabled, size, alpha }, layers = { [layer id] = { enabled, <layer's own> } } }` and `ForeverMapCharDB.factions` = `{ A, H, N }`. Missing, invalid or out-of-range values are replaced by their defaults at login; settings from the test builds (`scale`, `map.world`, per-layer `minimap`, `continent`, `otherFaction`) are dropped. Settings of a layer that no longer exists are kept, unused.
 
 ### Commands
 
