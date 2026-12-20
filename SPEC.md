@@ -12,7 +12,7 @@ A layer is one kind of point (transports, flight masters…). Every layer has th
 
 ### Icons
 
-- One icon per point: the game's compass ring in the faction's colour, its inside a disc in the faction's colour (blue Alliance, red Horde, yellow both factions). When the layer gives art for the point, the disc is darker (35% brightness) and the art sits on it.
+- One icon per point: the game's compass ring in the faction's colour, its inside a disc in the faction's colour (blue Alliance, red Horde, yellow both factions). When the layer gives art for the point, the disc is darker (35% brightness) and the art sits on it, a quarter larger than the disc (62.5% of the icon).
 - About 11 pixels on the world map, 12 on the minimap, times the icon scale.
 - Shown on the point's zone map and its parent maps (a city's point on the zone around it), and on the continent maps unless that layer's continent setting is off.
 - Shown on the minimap, in the point's zone and its parent zone, unless that layer's minimap setting is off. Icons out of the minimap's range are not shown (no floating on the edge).
