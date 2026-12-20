@@ -32,15 +32,11 @@ local base = {
   ["Icon scale set to %s."] = "Icon scale set to %s.",
   ["Icon scale must be between %s and %s."] = "Icon scale must be between %s and %s.",
   ["Settings reset."] = "Settings reset.",
-  ["Icon style %d."] = "Icon style %d.",
-  ["TRY_HELP"] = "/fmap transports try <boat|zeppelin|skycutter|tram|portal> <file ID, texture path or atlas name>: "
-    .. "try another icon. Without a texture: back to the default.",
-  ["Icon style must be between 0 and %d."] = "Icon style must be between 0 and %d.",
   ["on"] = "on",
   ["off"] = "off",
   ["HELP"] = "/fmap <layer>: show or hide a layer (%s). /fmap <layer> minimap|continent|faction: that layer's "
     .. "minimap icons, continent maps, other faction's points. /fmap transports: more options. "
-    .. "/fmap scale <0.5-3>: icon size. /fmap style <0-4>: icon style (test). /fmap reset: default settings.",
+    .. "/fmap scale <0.5-3>: icon size. /fmap reset: default settings.",
   ["TRANSPORTS_HELP"] = "/fmap transports: show or hide. /fmap transports minimap|continent|faction|skyborne: "
     .. "minimap icons, continent maps, other faction's routes, Skyborne routes on every character. "
     .. "/fmap transports boat|zeppelin|skycutter|tram|portal: show or hide a kind.",
@@ -73,16 +69,11 @@ local frFR = {
   ["Icon scale set to %s."] = "Taille des icônes : %s.",
   ["Icon scale must be between %s and %s."] = "La taille des icônes doit être entre %s et %s.",
   ["Settings reset."] = "Réglages réinitialisés.",
-  ["Icon style %d."] = "Style d'icône %d.",
-  ["TRY_HELP"] = "/fmap transports try <boat|zeppelin|skycutter|tram|portal> <ID de fichier, chemin ou nom d'atlas> : "
-    .. "essayer une autre icône. Sans texture : retour à l'icône par défaut.",
-  ["Icon style must be between 0 and %d."] = "Le style d'icône doit être entre 0 et %d.",
   ["on"] = "activé",
   ["off"] = "désactivé",
   ["HELP"] = "/fmap <calque> : afficher ou masquer un calque (%s). /fmap <calque> minimap|continent|faction : "
     .. "icônes sur la minicarte, cartes des continents, points de l'autre faction pour ce calque. "
-    .. "/fmap transports : plus d'options. /fmap scale <0.5-3> : taille des icônes. /fmap style <0-4> : style des icônes (test). "
-    .. "/fmap reset : réglages par défaut.",
+    .. "/fmap transports : plus d'options. /fmap scale <0.5-3> : taille des icônes. /fmap reset : réglages par défaut.",
   ["TRANSPORTS_HELP"] = "/fmap transports : afficher ou masquer. /fmap transports minimap|continent|faction|skyborne : "
     .. "icônes sur la minicarte, cartes des continents, liaisons de l'autre faction, liaisons éolides sur tous les "
     .. "personnages. /fmap transports boat|zeppelin|skycutter|tram|portal : afficher ou masquer un type.",

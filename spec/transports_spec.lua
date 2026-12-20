@@ -99,27 +99,3 @@ describe("transport tooltip", function()
   end)
 end)
 
-describe("/fmap transports try", function()
-  it("replaces a kind's icon, keeps the case of an atlas name, and goes back to the default", function()
-    local ns = H.login()
-    local layer = ns.Layer("transports")
-    local boat
-    for _, s in ipairs(layer.points) do
-      if s.kind == "boat" then boat = s break end
-    end
-    local default = layer.Art(boat)
-    SlashCmdList.FOREVERMAP("transports try boat 123456")
-    assert.are.equal(123456, layer.Art(boat))
-    SlashCmdList.FOREVERMAP("Transports Try Boat TaxiNode_Neutral")
-    assert.are.equal("TaxiNode_Neutral", layer.Art(boat))
-    assert.is_true(#H.pins.world > 0)
-    SlashCmdList.FOREVERMAP("transports try boat")
-    assert.are.equal(default, layer.Art(boat))
-  end)
-
-  it("prints its help for an unknown kind", function()
-    H.login()
-    SlashCmdList.FOREVERMAP("transports try ship 1")
-    assert.matches("transports try <boat", H.printed[#H.printed], 1, true)
-  end)
-end)

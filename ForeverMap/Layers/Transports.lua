@@ -9,7 +9,7 @@ local ROUTE = {
   boat = "Boat to %s", zeppelin = "Zeppelin to %s", skycutter = "Skycutter to %s",
   tram = "Tram to %s", portal = "Portal to %s",
 }
--- The icon of each kind (file IDs in the Forever client).
+-- The art in the icon's centre (file IDs in the Forever client).
 local ART = { boat = 1126431, zeppelin = 134512, skycutter = 1634245, tram = 237429, portal = 135748 }
 
 local function OnOff(v) return v and L["on"] or L["off"] end
@@ -27,7 +27,6 @@ local layer = {
   KINDS = KINDS,
   defaults = {
     skyborneAll = false,
-    art = {},
     kinds = { boat = true, zeppelin = true, skycutter = true, tram = true, portal = true },
   },
 }
@@ -38,11 +37,7 @@ function layer.IsVisible(stop, ls, player)
   return true
 end
 
--- ls.art[kind], set by /fmap transports try, replaces a kind's art (temporary, to choose the icons)
-function layer.Art(stop)
-  local ls = ns.settings and ns.settings.layers.transports
-  return ls and ls.art[stop.kind] or ART[stop.kind]
-end
+function layer.Art(stop) return ART[stop.kind] end
 
 function layer.Title(stop)
   local place = ns.AreaName(stop.area, stop.name)
@@ -75,20 +70,6 @@ layer.commands = {
     return L["%s: %s."]:format(L["Skyborne routes on every character"], OnOff(ls.skyborneAll))
   end,
 }
--- /fmap transports try <kind> <file ID | texture path | atlas name>; without a texture: back to the default
-layer.commands.try = function(ls, rest)
-  local kind, value = (rest or ""):match("^(%S*)%s*(.-)$")
-  kind = kind:lower()
-  if not KIND_LABEL[kind] then return L["TRY_HELP"] end
-  if value == "" then
-    ls.art[kind] = nil
-  else
-    ls.art[kind] = tonumber(value) or value
-  end
-  ns.ResetIcons()
-  return L["%s: %s."]:format(L[KIND_LABEL[kind]], tostring(ls.art[kind] or ART[kind]))
-end
-
 for _, kind in ipairs(KINDS) do
   layer.commands[kind] = function(ls)
     ls.kinds[kind] = not ls.kinds[kind]
