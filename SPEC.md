@@ -61,7 +61,7 @@ Missing or invalid values are replaced by their defaults at login. Settings of a
 Id `transports`. Points: `Data/Transports.lua`.
 
 - One point per stop. A stop with several routes leaving from the same spot (a zeppelin tower) is one point listing every destination.
-- Art: a white drawing per kind (boat: anchor; zeppelin: blimp with a propeller; skycutter: boat on a cloud; tram: tram seen from the front), drawn for this addon (`Media/<kind>.tga`, made by `tools/icons/make_icons.py`, candidates in `tools/icons/`). Portals have no drawing yet and show the plain faction-coloured disc.
+- Art: a white drawing per kind (boat: anchor; zeppelin: blimp with a propeller; skycutter: boat on a cloud; tram: tram seen from the front; portal: four-armed spiral), drawn for this addon (`Media/<kind>.tga`, made by `tools/icons/make_icons.py`, candidates in `tools/icons/`).
 - Own filters: each kind (boat, zeppelin, skycutter, tram, portal) can be hidden. Skyborne-only stops (the Skyborne portal in the Violet Citadel) show only on Skyborne characters, or on every character when `skyborneAll` is on.
 - Title: the place, from the game (`C_Map.GetAreaInfo`), so in the client's language; "X zeppelin tower" for a tower.
 - Own tooltip lines: "Skyborne only" when it applies; one line per destination ("Boat to <place>", the destination's zone on the right); for the circuit boat (Auberdine, Menethil Harbor, Southshore) "Then: <the stop after>".

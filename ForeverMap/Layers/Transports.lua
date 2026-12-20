@@ -10,10 +10,9 @@ local ROUTE = {
   tram = "Tram to %s", portal = "Portal to %s",
 }
 -- The art inside the ring: our own drawings (Media/<kind>.tga, from tools/icons/make_icons.py).
--- A kind without a drawing yet shows the plain faction-coloured disc.
 local MEDIA = "Interface\\AddOns\\ForeverMap\\Media\\"
-local ART = { boat = MEDIA .. "boat", zeppelin = MEDIA .. "zeppelin", skycutter = MEDIA .. "skycutter",
-  tram = MEDIA .. "tram" }
+local ART = {}
+for _, kind in ipairs(KINDS) do ART[kind] = MEDIA .. kind end
 
 local function OnOff(v) return v and L["on"] or L["off"] end
 

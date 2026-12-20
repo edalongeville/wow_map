@@ -10,12 +10,14 @@ from PIL import Image, ImageFilter
 
 sys.path.insert(0, os.path.dirname(__file__))
 import glyphs  # noqa: E402
+import portals  # noqa: E402
 
 CHOSEN = {
     "boat": glyphs.boat3,         # anchor
     "zeppelin": glyphs.zep5,      # blimp with a propeller
     "skycutter": glyphs.sky7,     # boat on a cloud
     "tram": glyphs.tram1,         # tram seen from the front
+    "portal": portals.p8,         # whirlpool: four tapered spiral arms (candidate 18)
 }
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "ForeverMap", "Media")
 
