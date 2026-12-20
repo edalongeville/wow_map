@@ -1,12 +1,14 @@
 ## Interface: 16001
 ## Title: ForeverMap
-## Notes: Shows every boat, zeppelin, skycutter, tram and portal on the world map and minimap, with where each one goes. /fmap
-## Notes-frFR: Affiche les bateaux, zeppelins, navires volants, trams et portails sur la carte du monde et la minicarte, avec leurs destinations. /fmap
+## Notes: Shows every boat, zeppelin, skycutter and portal on the maps and the minimap, with where each one goes. /fmap
+## Notes-frFR: Affiche les bateaux, zeppelins, navires volants et portails sur les cartes et la minicarte, avec leurs destinations. /fmap
 ## Version: 0.1.0
 ## Author: Garzak
 ## X-License: MIT
 ## IconTexture: Interface\Minimap\Tracking\FlightMaster
+## AddonCompartmentFunc: ForeverMap_OnAddonCompartmentClick
 ## SavedVariables: ForeverMapDB
+## SavedVariablesPerCharacter: ForeverMapCharDB
 
 Libs\LibStub\LibStub.lua
 Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
@@ -21,4 +23,5 @@ Data\Transports.lua
 Layers\Transports.lua
 
 Pins.lua
+Options.lua
 Core.lua

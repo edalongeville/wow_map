@@ -38,12 +38,13 @@ describe("transport filters", function()
   local layer = ns.Layer("transports")
   local settings = ns.InitDB({}).settings
   local ls = settings.layers.transports
-  local alliance = { side = "A", skyborne = false }
+  local all = { A = true, H = true, N = true }
+  local alliance = { side = "A", skyborne = false, factions = all }
 
   it("shows Skyborne-only stops to Skyborne, or to everyone when asked", function()
     local s = { kind = "portal", side = "A", skyborne = true }
     assert.is_false(ns.IsVisible(layer, s, settings, alliance))
-    assert.is_true(ns.IsVisible(layer, s, settings, { side = "A", skyborne = true }))
+    assert.is_true(ns.IsVisible(layer, s, settings, { side = "A", skyborne = true, factions = all }))
     ls.skyborneAll = true
     assert.is_true(ns.IsVisible(layer, s, settings, alliance))
     ls.skyborneAll = false

@@ -13,10 +13,9 @@ A layer is one kind of point (transports, flight masters…). Every layer has th
 ### Icons
 
 - One icon per point: the game's compass ring in the faction's colour, its inside a disc in the faction's colour (blue Alliance, red Horde, yellow both factions). When the layer gives art for the point, the disc is darker (35% brightness) and the art sits on it, 40% of the icon, so a band of the darker disc separates it from the ring.
-- About 20 pixels on the world map, 22 on the minimap, times the icon scale; 75% opaque.
-- Shown on the point's zone map and its parent maps (a city's point on the zone around it), and on the continent maps unless that layer's continent setting is off.
-- Shown on the minimap, in the point's zone and its parent zone, unless that layer's minimap setting is off. Icons out of the minimap's range are not shown (no floating on the edge).
-- The icon scale (0.5 to 3, default 1.4) is shared by every layer.
+- Size and opacity from the settings: on the maps 28 pixels and 75% by default, on the minimap 30 pixels and 75%.
+- On the world map frame, shown on the point's own map and every map above it, by kind of map shown: regional maps (zones, cities, dungeons; on by default), continent maps (on), the world map of Azeroth (off). The kind is checked again each time the map shown changes.
+- On the minimap (on by default), in the point's zone and its parent zone. Icons out of the minimap's range are not shown (no floating on the edge).
 
 ### Overlapping icons
 
@@ -27,7 +26,7 @@ Each point joins the first group whose first point it overlaps, in data order. A
 ### Who sees what
 
 - A disabled layer shows nothing.
-- The player's faction's points and both factions' points. The other faction's points only when that layer's "other faction" setting is on.
+- Only the factions ticked for this character: by default its own faction and neutral (all three for a character with no faction). The choice is saved per character.
 - Then the layer's own filters.
 
 ### Tooltip
@@ -36,25 +35,33 @@ Short on purpose: the layer's title for the point, then the layer's own lines (f
 
 ### Settings
 
-Account-wide, `ForeverMapDB.settings`:
+Set on one page of the game's Settings panel (Options → AddOns → ForeverMap), opened by `/fmap` and by the game's add-on menu by the minimap (the `.toc`'s `AddonCompartmentFunc`). The page shows the addon's version, then:
 
-- `scale`: the icon scale.
-- `layers[<layer id>]`: `enabled`, `minimap`, `continent`, `otherFaction` (default on, on, on, off), plus the layer's own settings.
+| Setting | Default | Saved |
+| --- | --- | --- |
+| Markers size | 28 px (12–48) | account |
+| Markers opacity | 75% (10–100%, steps of 5) | account |
+| Show on the world map | off | account |
+| Show on continent maps | on | account |
+| Show on regional maps | on | account |
+| Factions shown: Alliance, Horde, Neutral | the character's faction and neutral | character |
+| Markers on the minimap | on | account |
+| Minimap markers size | 30 px (12–48) | account |
+| Minimap markers opacity | 75% | account |
 
-Missing or invalid values are replaced by their defaults at login. Settings of a layer that no longer exists are kept, unused.
+Every change shows on the maps at once.
+
+Saved as `ForeverMapDB.settings` = `{ map = { size, alpha, world, continent, zone }, minimap = { enabled, size, alpha }, layers = { [layer id] = { enabled, <layer's own> } } }` and `ForeverMapCharDB.factions` = `{ A, H, N }`. Missing, invalid or out-of-range values are replaced by their defaults at login; settings from the test builds (`scale`, per-layer `minimap`, `continent`, `otherFaction`) are dropped. Settings of a layer that no longer exists are kept, unused.
 
 ### Commands
 
 | Command | |
 | --- | --- |
-| `/fmap` | help, listing the layers |
+| `/fmap` | the settings page |
 | `/fmap <layer>` | that layer on or off |
-| `/fmap <layer> minimap` | that layer's minimap icons on or off |
-| `/fmap <layer> continent` | that layer's icons on the continent maps on or off |
-| `/fmap <layer> faction` | that layer's other-faction points on or off |
-| `/fmap <layer> <other word>` | the layer's own commands; an unknown word prints the layer's help |
-| `/fmap scale <0.5-3>` | icon size |
-| `/fmap reset` | default settings, every layer |
+| `/fmap <layer> <word>` | the layer's own commands; an unknown word prints the layer's help |
+| `/fmap reset` | default settings, the account's and this character's |
+| `/fmap <anything else>` | help, listing the layers |
 
 ## Layer: transports
 
@@ -92,7 +99,8 @@ To check in game: stand on the dock and compare with `/run local m=C_Map.GetBest
 | `Data/<Name>.lua` | a layer's points |
 | `Layers/<Name>.lua` | a layer's own filters, art, title, tooltip lines, settings and commands |
 | `Pins.lua` | the icon frames, measuring overlaps on the world map and minimap, HereBeDragons-Pins placement, tooltip display |
-| `Core.lua` | settings, the player's faction and race, events, `/fmap` |
+| `Options.lua` | the settings page |
+| `Core.lua` | settings, the player's faction and race, events, `/fmap`, the add-on menu entry |
 | `Media/` | `disc.tga`, the white disc tinted in the faction's colour (`tools/make_disc.py`); `<kind>.tga`, the transport drawings (`tools/icons/make_icons.py`); 64×64 TGA |
 | `Libs/` | LibStub, CallbackHandler-1.0, HereBeDragons-2.0 and -Pins-2.0, vendored (see `Libs/README.md`) |
 

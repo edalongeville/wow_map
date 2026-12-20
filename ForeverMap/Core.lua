@@ -2,8 +2,17 @@
 local ADDON, ns = ...
 local L = ns.L
 
-local DEFAULT_SCALE = 1.4
-ns.MIN_SCALE, ns.MAX_SCALE = 0.5, 3
+-- Account-wide settings (ForeverMapDB.settings):
+--   map     = { size (px), alpha (%), world, continent, zone (shown on those map kinds) }
+--   minimap = { enabled, size (px), alpha (%) }
+--   layers  = { [layer id] = { enabled, <layer's own> } }
+-- Per character (ForeverMapCharDB): factions = { A, H, N = shown }, by default the character's
+-- own faction and neutral.
+ns.LIMITS = { size = { 12, 48 }, alpha = { 10, 100 } }
+local DEFAULTS = {
+  map = { size = 28, alpha = 75, world = false, continent = true, zone = true },
+  minimap = { enabled = true, size = 30, alpha = 75 },
+}
 
 -- Puts `defaults` into `t` where `t` has nothing of the same type (recursively).
 local function Fill(t, defaults)
@@ -17,25 +26,49 @@ local function Fill(t, defaults)
   end
 end
 
--- Fills the missing settings with their defaults; drops values of the wrong type.
--- settings = { scale, layers = { [layer id] = { enabled, minimap, continent, otherFaction, <layer's own> } } }
+local function Clamp(t, key, limits, default)
+  local v = t[key]
+  if v < limits[1] or v > limits[2] then t[key] = default end
+end
+
+-- Fills the missing settings with their defaults; drops values of the wrong type or out of range.
 function ns.InitDB(saved)
   local db = type(saved) == "table" and saved or {}
   local s = type(db.settings) == "table" and db.settings or {}
-  if type(s.scale) ~= "number" or s.scale < ns.MIN_SCALE or s.scale > ns.MAX_SCALE then s.scale = DEFAULT_SCALE end
+  s.scale = nil -- setting of the test builds, replaced by map/minimap sizes
+  Fill(s, DEFAULTS)
+  for _, part in ipairs({ "map", "minimap" }) do
+    Clamp(s[part], "size", ns.LIMITS.size, DEFAULTS[part].size)
+    Clamp(s[part], "alpha", ns.LIMITS.alpha, DEFAULTS[part].alpha)
+  end
   if type(s.layers) ~= "table" then s.layers = {} end
   for _, layer in ipairs(ns.layers) do
     if type(s.layers[layer.id]) ~= "table" then s.layers[layer.id] = {} end
-    Fill(s.layers[layer.id], ns.SHARED_DEFAULTS)
-    if layer.defaults then Fill(s.layers[layer.id], layer.defaults) end
+    local ls = s.layers[layer.id]
+    ls.minimap, ls.continent, ls.otherFaction = nil, nil, nil -- settings of the test builds, now shared
+    Fill(ls, ns.SHARED_DEFAULTS)
+    if layer.defaults then Fill(ls, layer.defaults) end
   end
   db.settings = s
   ns.settings = s
   return db
 end
 
-local player = { side = nil, skyborne = false }
+local player = { side = nil, skyborne = false, factions = { A = true, H = true, N = true } }
 function ns.Player() return player end
+
+-- The character's choice of factions. side: the character's faction ("A", "H" or nil), for the
+-- defaults the first time.
+function ns.InitCharDB(saved, side)
+  local db = type(saved) == "table" and saved or {}
+  local f = type(db.factions) == "table" and db.factions or { A = side ~= "H", H = side ~= "A", N = true }
+  for _, k in ipairs({ "A", "H", "N" }) do
+    if type(f[k]) ~= "boolean" then f[k] = true end
+  end
+  db.factions = f
+  player.factions = f
+  return db
+end
 
 local function UpdatePlayer()
   local faction = ns.Try(UnitFactionGroup, "player")
@@ -45,13 +78,6 @@ local function UpdatePlayer()
 end
 
 local function OnOff(v) return v and L["on"] or L["off"] end
-
--- /fmap <layer> <word>: the switches every layer has.
-local SHARED_COMMANDS = {
-  minimap = { key = "minimap", label = "Minimap icons" },
-  continent = { key = "continent", label = "Continent maps" },
-  faction = { key = "otherFaction", label = "Other faction's points" },
-}
 
 local function Help(layer)
   if layer and layer.help then
@@ -69,13 +95,9 @@ local function LayerCommand(layer, arg)
   word = word:lower()
   local ls = ns.settings.layers[layer.id]
   local name = L[layer.label]
-  local shared = SHARED_COMMANDS[word]
   if word == "" then
     ls.enabled = not ls.enabled
     ns.Print(L["%s: %s."]:format(name, OnOff(ls.enabled)))
-  elseif shared then
-    ls[shared.key] = not ls[shared.key]
-    ns.Print(L["%s: %s."]:format(name .. " - " .. L[shared.label], OnOff(ls[shared.key])))
   elseif layer.commands and layer.commands[word] then
     ns.Print(name .. " - " .. layer.commands[word](ls, rest))
   else
@@ -85,28 +107,35 @@ local function LayerCommand(layer, arg)
   return true
 end
 
+-- After any setting changed: the maps and the settings page show it.
+function ns.SettingsChanged()
+  ns.RefreshPins()
+  if ns.RefreshOptions then ns.RefreshOptions() end
+end
+
 function ns.Command(msg)
   local cmd, arg = (msg or ""):match("^%s*(%S*)%s*(.-)%s*$")
   cmd = cmd:lower()
   local layer = ns.Layer(cmd)
-  if layer then
+  if cmd == "" then
+    ns.OpenOptions()
+    return
+  elseif layer then
     if not LayerCommand(layer, arg) then return end
-  elseif cmd == "scale" then
-    local n = tonumber(arg)
-    if not n or n < ns.MIN_SCALE or n > ns.MAX_SCALE then
-      ns.Print(L["Icon scale must be between %s and %s."]:format(ns.MIN_SCALE, ns.MAX_SCALE))
-      return
-    end
-    ns.settings.scale = n
-    ns.Print(L["Icon scale set to %s."]:format(n))
   elseif cmd == "reset" then
     ForeverMapDB = ns.InitDB({})
+    ForeverMapCharDB = ns.InitCharDB({}, player.side)
     ns.Print(L["Settings reset."])
   else
     Help()
     return
   end
-  ns.RefreshPins()
+  ns.SettingsChanged()
+end
+
+-- The game's add-on menu (the button by the minimap): `## AddonCompartmentFunc` names this global.
+function ForeverMap_OnAddonCompartmentClick()
+  ns.OpenOptions()
 end
 
 local frame = CreateFrame("Frame")
@@ -118,8 +147,10 @@ frame:SetScript("OnEvent", function(_, event, name)
     ForeverMapDB = ns.InitDB(ForeverMapDB)
     frame:UnregisterEvent("ADDON_LOADED")
   elseif event == "PLAYER_ENTERING_WORLD" then
-    ns.HookMaps()
     UpdatePlayer()
+    ForeverMapCharDB = ns.InitCharDB(ForeverMapCharDB, player.side)
+    ns.HookMaps()
+    ns.BuildOptions()
     ns.RefreshPins()
   end
 end)

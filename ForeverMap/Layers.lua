@@ -21,7 +21,7 @@ ns.layers = {}
 local byId = {}
 
 -- Settings every layer has.
-ns.SHARED_DEFAULTS = { enabled = true, minimap = true, continent = true, otherFaction = false }
+ns.SHARED_DEFAULTS = { enabled = true }
 
 function ns.RegisterLayer(layer)
   assert(type(layer.id) == "string" and not byId[layer.id], "layer id")
@@ -67,11 +67,12 @@ end
 ---------------------------------------------------------------------------------------------------
 -- What every layer shares: visibility, the tooltip's title
 
--- settings: the whole saved settings; player = { side = "A"|"H"|nil, skyborne = bool }
+-- settings: the account's saved settings; player = { side = "A"|"H"|nil, skyborne = bool,
+-- factions = { A, H, N = shown } } (factions are chosen per character)
 function ns.IsVisible(layer, point, settings, player)
   local ls = settings.layers[layer.id]
   if not ls.enabled then return false end
-  if point.side ~= "N" and player.side and point.side ~= player.side and not ls.otherFaction then return false end
+  if not player.factions[point.side] then return false end
   if layer.IsVisible and not layer.IsVisible(point, ls, player) then return false end
   return true
 end

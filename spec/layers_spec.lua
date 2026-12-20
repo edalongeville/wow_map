@@ -43,22 +43,20 @@ describe("shared visibility", function()
   local layer = ns.Layer("transports")
   local settings = ns.InitDB({}).settings
   local ls = settings.layers.transports
-  local alliance = { side = "A", skyborne = false }
+  local alliance = { side = "A", skyborne = false, factions = { A = true, H = false, N = true } }
   local function stop(t)
     t.kind = t.kind or "boat"
     return t
   end
 
-  it("shows both factions' and own faction's points, hides the other faction's", function()
+  it("shows the factions ticked for the character", function()
     assert.is_true(ns.IsVisible(layer, stop({ side = "N" }), settings, alliance))
     assert.is_true(ns.IsVisible(layer, stop({ side = "A" }), settings, alliance))
     assert.is_false(ns.IsVisible(layer, stop({ side = "H" }), settings, alliance))
-  end)
-
-  it("shows the other faction's points when asked, per layer", function()
-    ls.otherFaction = true
+    alliance.factions.H, alliance.factions.N = true, false
     assert.is_true(ns.IsVisible(layer, stop({ side = "H" }), settings, alliance))
-    ls.otherFaction = false
+    assert.is_false(ns.IsVisible(layer, stop({ side = "N" }), settings, alliance))
+    alliance.factions.H, alliance.factions.N = false, true
   end)
 
   it("hides everything of a disabled layer", function()

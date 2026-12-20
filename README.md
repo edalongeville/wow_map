@@ -12,22 +12,22 @@ The addon is still being tested.
 
 - An icon on every stop: a compass ring in the faction's colour (blue Alliance, red Horde, yellow both) with a simple drawing of the transport
 - Tooltip: the place, every destination ("Boat to Auberdine") with its zone, and the next stop on the Auberdine / Menethil Harbor / Southshore circuit
-- Only your faction's routes by default; the other faction's and the Skyborne-only routes on request
+- Only your faction's and neutral routes by default; the other faction's and the Skyborne-only routes on request
 
 See [SPEC.md](SPEC.md) for the exact rules.
+
+## Settings
+
+Options → AddOns → ForeverMap, `/fmap`, or the game's add-on menu by the minimap: markers size and opacity, which kinds of map show them (world, continent, regional), which factions (per character: by default yours and neutral), and the minimap markers with their own size and opacity.
 
 ## Commands
 
 | Command | |
 | --- | --- |
-| `/fmap` | help |
+| `/fmap` | settings |
 | `/fmap transports` | transports on or off |
-| `/fmap transports minimap` | their minimap icons on or off |
-| `/fmap transports continent` | their icons on the continent maps on or off |
-| `/fmap transports faction` | the other faction's routes on or off |
 | `/fmap transports skyborne` | Skyborne-only routes on every character |
 | `/fmap transports boat` (`zeppelin`, `skycutter`, `portal`) | show or hide that kind |
-| `/fmap scale <0.5-3>` | icon size |
 | `/fmap reset` | default settings |
 
 ## Development

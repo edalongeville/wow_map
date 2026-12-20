@@ -8,10 +8,17 @@ local HBDPins = LibStub("HereBeDragons-Pins-2.0")
 -- The ring, in the faction's colour: blue Alliance, red Horde, gold both factions.
 local RING_ATLAS = { A = "TaxiNode_Continent_Alliance", H = "TaxiNode_Continent_Horde", N = "TaxiNode_Continent_Neutral" }
 local RING_FALLBACK = "Interface\\Minimap\\Tracking\\FlightMaster"
-local BASE_SIZE = { world = 20.16, minimap = 21.6 }
 local DISC = "Interface\\AddOns\\ForeverMap\\Media\\disc"
 local DARK = 0.35 -- how bright the disc stays under art
-local ALPHA = 0.75 -- the whole icon's opacity
+
+-- The icon's size (pixels) and opacity (0-1) on the world map ("world") or the minimap.
+local function Size(where)
+  return where == "world" and ns.settings.map.size or ns.settings.minimap.size
+end
+
+local function Alpha(where)
+  return (where == "world" and ns.settings.map.alpha or ns.settings.minimap.alpha) / 100
+end
 
 local function ShowTooltip(frame)
   GameTooltip:SetOwner(frame, (frame:GetCenter() or 0) > (UIParent:GetCenter() or 0) and "ANCHOR_LEFT" or "ANCHOR_RIGHT")
@@ -79,9 +86,9 @@ local function Icon(layer, group, where)
     icons[where][key] = f
   end
   f.group = group
-  local size = BASE_SIZE[where] * ns.settings.scale
+  local size = Size(where)
   f:SetSize(size, size)
-  f:SetAlpha(ALPHA)
+  f:SetAlpha(Alpha(where))
   f.disc:SetSize(size * 0.5, size * 0.5)
   if f.art then f.art:SetSize(size * 0.4, size * 0.4) end
   return f
@@ -119,7 +126,7 @@ local function WorldMapClose()
   local scale = map and ns.Try(map.GetCanvasScale, map)
   if not (mapID and canvas and scale) then return nil end
   local w, h = canvas:GetWidth() * scale, canvas:GetHeight() * scale
-  local limit = BASE_SIZE.world * ns.settings.scale * OVERLAP
+  local limit = Size("world") * OVERLAP
   local onMap = {}
   local function Pos(p)
     local m = onMap[p]
@@ -145,7 +152,7 @@ local function MinimapClose()
   local radius = C_Minimap and ns.Try(C_Minimap.GetViewRadius)
   local width = Minimap and ns.Try(Minimap.GetWidth, Minimap)
   if not (radius and width and width > 0) then return nil end
-  local limit = radius / (width / 2) * BASE_SIZE.minimap * ns.settings.scale * OVERLAP
+  local limit = radius / (width / 2) * Size("minimap") * OVERLAP
   return function(a, b)
     local ax, ay, ai = WorldPos(a)
     local bx, by, bi = WorldPos(b)
@@ -156,35 +163,64 @@ end
 
 local function Never() return false end
 
+-- The kind of map the world map shows: "world" (Azeroth), "continent" or "zone" (a region, a city,
+-- a dungeon); nil when it shows none.
+local WORLD_MAP_ID = 947
+local MAP_TYPE = { Cosmic = 0, World = 1, Continent = 2 }
+function ns.ShownMapKind()
+  local map = WorldMapFrame
+  local mapID = map and ns.Try(map.GetMapID, map)
+  if not mapID then return nil end
+  if mapID == WORLD_MAP_ID then return "world" end
+  local types = (Enum and Enum.UIMapType) or MAP_TYPE
+  local info = ns.Try(C_Map and C_Map.GetMapInfo, mapID)
+  local mapType = type(info) == "table" and info.mapType
+  if mapType == types.Cosmic or mapType == types.World then return "world" end
+  if mapType == types.Continent then return "continent" end
+  return "zone"
+end
+
 -- The visible points of each layer, worked out at each full refresh.
 local visibleByLayer = {}
 local shownKey = { world = nil, minimap = nil }
 
+-- Whether markers show there now: the minimap setting, or the setting for the kind of map shown
+-- (when the world map shows no map yet, they are placed, and checked again when it opens).
+local function Shown(where)
+  local s = ns.settings
+  if where == "minimap" then return s.minimap.enabled end
+  local kind = ns.ShownMapKind()
+  return kind == nil or s.map[kind], kind
+end
+
 local function Place(where, force)
-  local Close = (where == "world" and WorldMapClose() or MinimapClose()) or Never
+  local shown, kind = Shown(where)
   local grouped, keys = {}, {}
-  for i, layer in ipairs(ns.layers) do
-    grouped[i] = ns.Group(visibleByLayer[layer] or {}, Close)
-    keys[i] = ns.GroupingKey(grouped[i])
+  if shown then
+    local Close = (where == "world" and WorldMapClose() or MinimapClose()) or Never
+    for i, layer in ipairs(ns.layers) do
+      grouped[i] = ns.Group(visibleByLayer[layer] or {}, Close)
+      keys[i] = ns.GroupingKey(grouped[i])
+    end
+  else
+    for i in ipairs(ns.layers) do grouped[i] = {} end
   end
-  local key = table.concat(keys, "#")
+  local key = tostring(shown) .. tostring(kind) .. "/" .. table.concat(keys, "#")
   if not force and key == shownKey[where] then return end
   shownKey[where] = key
 
-  local s = ns.settings
   if where == "world" then
     HBDPins:RemoveAllWorldMapIcons(ADDON)
   else
     HBDPins:RemoveAllMinimapIcons(ADDON)
   end
   for i, layer in ipairs(ns.layers) do
-    local ls = s.layers[layer.id]
     for _, group in ipairs(grouped[i]) do
       local x, y = group.x / 100, group.y / 100
       if where == "world" then
-        local showFlag = ls.continent and HBD_PINS_WORLDMAP_SHOW_CONTINENT or HBD_PINS_WORLDMAP_SHOW_PARENT
-        HBDPins:AddWorldMapIconMap(ADDON, Icon(layer, group, "world"), group.map, x, y, showFlag)
-      elseif ls.minimap then
+        -- shown on every map that holds the point; Shown() picks the kinds of map
+        HBDPins:AddWorldMapIconMap(ADDON, Icon(layer, group, "world"), group.map, x, y, HBD_PINS_WORLDMAP_SHOW_WORLD)
+      else
         HBDPins:AddMinimapIconMap(ADDON, Icon(layer, group, "minimap"), group.map, x, y, true, false)
       end
     end

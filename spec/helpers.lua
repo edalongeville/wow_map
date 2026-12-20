@@ -5,10 +5,29 @@ local M = {}
 M.AREAS = { [442] = "Auberdine", [150] = "Port de Menethil", [271] = "Austrivage", [17203] = "Port de Hurlevent" }
 M.MAPS = { [1439] = "Sombrivage", [1437] = "Les Paluns", [1453] = "Hurlevent" }
 
-local function newFrame()
-  local f = { _scripts = {}, _events = {} }
+local noop = function() end
+
+-- A frame: scripts and events are kept; SetValue/SetChecked/SetText keep their value (SetValue runs
+-- OnValueChanged, as in the game); any other method does nothing.
+local function newFrame(kind)
+  local f = { _scripts = {}, _events = {}, kind = kind }
   local methods = {}
   function methods.SetScript(self, n, fn) self._scripts[n] = fn end
+  function methods.HookScript(self, n, fn) self._scripts[n] = fn end
+  function methods.SetValue(self, v)
+    self.value = v
+    if self._scripts.OnValueChanged then self._scripts.OnValueChanged(self, v) end
+  end
+  function methods.SetChecked(self, v) self.checked = v end
+  function methods.GetChecked(self) return self.checked end
+  function methods.CreateFontString(self)
+    local fs = setmetatable({}, { __index = function() return noop end })
+    fs.SetText = function(t, text) t.text = text end
+    local texts = rawget(self, "texts") or {}
+    texts[#texts + 1] = fs
+    rawset(self, "texts", texts)
+    return fs
+  end
   function methods.RegisterEvent(self, e) self._events[e] = true end
   function methods.UnregisterEvent(self, e) self._events[e] = nil end
   function methods.CreateTexture()
@@ -18,7 +37,7 @@ local function newFrame()
     methods[name] = function() end
   end
   function methods.GetCenter() return 0 end
-  return setmetatable(f, { __index = methods })
+  return setmetatable(f, { __index = function(_, k) return methods[k] or noop end })
 end
 
 -- Loads the addon's files (not the libraries) into a fresh namespace, the way the game does.
@@ -31,8 +50,8 @@ function M.load(opts)
     GetMapInfo = function(id) return M.MAPS[id] and { name = M.MAPS[id] } end,
   }
   _G.C_Texture = { GetAtlasInfo = function() return {} end }
-  _G.CreateFrame = function()
-    local f = newFrame()
+  _G.CreateFrame = function(kind)
+    local f = newFrame(kind)
     M.frames[#M.frames + 1] = f
     return f
   end
@@ -43,6 +62,19 @@ function M.load(opts)
   _G.HBD_PINS_WORLDMAP_SHOW_PARENT, _G.HBD_PINS_WORLDMAP_SHOW_CONTINENT = 1, 2
   _G.SlashCmdList = {}
   _G.ForeverMapDB = opts.saved
+  _G.ForeverMapCharDB = opts.charSaved
+  -- the game's Settings panel
+  M.settings = { opened = nil, category = nil }
+  _G.Settings = {
+    RegisterCanvasLayoutCategory = function(panel, name)
+      M.settings.panel = panel
+      return { name = name, GetID = function() return 42 end }
+    end,
+    RegisterAddOnCategory = function(cat) M.settings.category = cat end,
+    OpenToCategory = function(id) M.settings.opened = id end,
+  }
+  _G.SettingsPanel = nil
+  _G.C_AddOns = { GetAddOnMetadata = function(_, key) return key == "Version" and "9.9.9" or nil end }
   _G.print = function(msg) M.printed[#M.printed + 1] = msg end
   local pinsLib = {
     RemoveAllWorldMapIcons = function() M.pins.world = {} end,
@@ -79,11 +111,13 @@ function M.load(opts)
   end
 
   local ns = {}
-  for _, file in ipairs({ "Locales", "Util", "Layers", "Data/Transports", "Layers/Transports", "Pins", "Core" }) do
+  for _, file in ipairs({ "Locales", "Util", "Layers", "Data/Transports", "Layers/Transports", "Pins", "Options",
+    "Core" }) do
     local chunk = assert(loadfile("ForeverMap/" .. file .. ".lua"))
     chunk("ForeverMap", ns)
   end
   M.events = M.frames[#M.frames] -- Core's event frame is the last one made at load
+  M.ns = ns
   return ns
 end
 
@@ -97,6 +131,15 @@ function M.login(opts)
   M.fire("ADDON_LOADED", "ForeverMap")
   M.fire("PLAYER_ENTERING_WORLD")
   return ns
+end
+
+-- The settings page's widgets: checkboxes and sliders, in the order they were made.
+function M.widgets(kind)
+  local list = {}
+  for _, f in ipairs(M.frames) do
+    if f.kind == kind then list[#list + 1] = f end
+  end
+  return list
 end
 
 return M

@@ -18,22 +18,30 @@ local base = {
   ["Skycutters"] = "Skycutters",
   ["Portals"] = "Portals",
   ["%s: %s."] = "%s: %s.",
-  ["Minimap icons"] = "Minimap icons",
-  ["Continent maps"] = "Continent maps",
-  ["Other faction's points"] = "Other faction's points",
   ["Transports"] = "Transports",
   ["Skyborne routes on every character"] = "Skyborne routes on every character",
-  ["Icon scale set to %s."] = "Icon scale set to %s.",
-  ["Icon scale must be between %s and %s."] = "Icon scale must be between %s and %s.",
   ["Settings reset."] = "Settings reset.",
   ["on"] = "on",
   ["off"] = "off",
-  ["HELP"] = "/fmap <layer>: show or hide a layer (%s). /fmap <layer> minimap|continent|faction: that layer's "
-    .. "minimap icons, continent maps, other faction's points. /fmap transports: more options. "
-    .. "/fmap scale <0.5-3>: icon size. /fmap reset: default settings.",
-  ["TRANSPORTS_HELP"] = "/fmap transports: show or hide. /fmap transports minimap|continent|faction|skyborne: "
-    .. "minimap icons, continent maps, other faction's routes, Skyborne routes on every character. "
-    .. "/fmap transports boat|zeppelin|skycutter|portal: show or hide a kind.",
+  ["Neutral"] = "Neutral",
+  ["Map markers"] = "Map markers",
+  ["Markers size"] = "Markers size",
+  ["Markers opacity"] = "Markers opacity",
+  ["Factions shown (this character)"] = "Factions shown (this character)",
+  ["Show on the world map"] = "Show on the world map",
+  ["Show on continent maps"] = "Show on continent maps",
+  ["Show on regional maps"] = "Show on regional maps",
+  ["Minimap"] = "Minimap",
+  ["Markers on the minimap"] = "Markers on the minimap",
+  ["Minimap markers size"] = "Minimap markers size",
+  ["Minimap markers opacity"] = "Minimap markers opacity",
+  ["OPTIONS_INTRO"] = "Boats, zeppelins, skycutters and portals on your maps, with where each one goes.",
+  ["The settings page is not available."] = "The settings page is not available.",
+  ["The settings page can't open during combat."] = "The settings page can't open during combat.",
+  ["HELP"] = "/fmap: settings. /fmap <layer>: show or hide a layer (%s). /fmap transports: more options. "
+    .. "/fmap reset: default settings.",
+  ["TRANSPORTS_HELP"] = "/fmap transports: show or hide. /fmap transports skyborne: Skyborne routes on every "
+    .. "character. /fmap transports boat|zeppelin|skycutter|portal: show or hide a kind.",
 }
 
 local frFR = {
@@ -49,22 +57,30 @@ local frFR = {
   ["Skycutters"] = "Navires volants",
   ["Portals"] = "Portails",
   ["%s: %s."] = "%s : %s.",
-  ["Minimap icons"] = "Icônes sur la minicarte",
-  ["Continent maps"] = "Cartes des continents",
-  ["Other faction's points"] = "Points de l'autre faction",
   ["Transports"] = "Transports",
   ["Skyborne routes on every character"] = "Liaisons éolides sur tous les personnages",
-  ["Icon scale set to %s."] = "Taille des icônes : %s.",
-  ["Icon scale must be between %s and %s."] = "La taille des icônes doit être entre %s et %s.",
   ["Settings reset."] = "Réglages réinitialisés.",
   ["on"] = "activé",
   ["off"] = "désactivé",
-  ["HELP"] = "/fmap <calque> : afficher ou masquer un calque (%s). /fmap <calque> minimap|continent|faction : "
-    .. "icônes sur la minicarte, cartes des continents, points de l'autre faction pour ce calque. "
-    .. "/fmap transports : plus d'options. /fmap scale <0.5-3> : taille des icônes. /fmap reset : réglages par défaut.",
-  ["TRANSPORTS_HELP"] = "/fmap transports : afficher ou masquer. /fmap transports minimap|continent|faction|skyborne : "
-    .. "icônes sur la minicarte, cartes des continents, liaisons de l'autre faction, liaisons éolides sur tous les "
-    .. "personnages. /fmap transports boat|zeppelin|skycutter|portal : afficher ou masquer un type.",
+  ["Neutral"] = "Neutre",
+  ["Map markers"] = "Marqueurs sur la carte",
+  ["Markers size"] = "Taille des marqueurs",
+  ["Markers opacity"] = "Opacité des marqueurs",
+  ["Factions shown (this character)"] = "Factions affichées (ce personnage)",
+  ["Show on the world map"] = "Afficher sur la carte du monde",
+  ["Show on continent maps"] = "Afficher sur les cartes des continents",
+  ["Show on regional maps"] = "Afficher sur les cartes des régions",
+  ["Minimap"] = "Minicarte",
+  ["Markers on the minimap"] = "Marqueurs sur la minicarte",
+  ["Minimap markers size"] = "Taille des marqueurs de la minicarte",
+  ["Minimap markers opacity"] = "Opacité des marqueurs de la minicarte",
+  ["OPTIONS_INTRO"] = "Les bateaux, zeppelins, navires volants et portails sur vos cartes, avec leurs destinations.",
+  ["The settings page is not available."] = "La page de réglages n'est pas disponible.",
+  ["The settings page can't open during combat."] = "La page de réglages ne peut pas s'ouvrir en combat.",
+  ["HELP"] = "/fmap : réglages. /fmap <calque> : afficher ou masquer un calque (%s). /fmap transports : plus "
+    .. "d'options. /fmap reset : réglages par défaut.",
+  ["TRANSPORTS_HELP"] = "/fmap transports : afficher ou masquer. /fmap transports skyborne : liaisons éolides sur "
+    .. "tous les personnages. /fmap transports boat|zeppelin|skycutter|portal : afficher ou masquer un type.",
 }
 
 ns.LOCALES = { enUS = base, frFR = frFR }

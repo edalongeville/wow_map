@@ -19,19 +19,30 @@ end
 describe("saved settings", function()
   it("fills defaults and repairs bad values", function()
     local ns = H.load()
-    local db = ns.InitDB({ settings = { scale = 99,
-      layers = { transports = { minimap = "yes", kinds = { boat = false } }, gone = { enabled = false } } } })
-    local t = db.settings.layers.transports
-    assert.is_true(t.minimap)
-    assert.are.equal(1.4, db.settings.scale)
-    assert.is_false(t.kinds.boat)
-    assert.is_true(t.kinds.zeppelin)
-    assert.is_false(db.settings.layers.gone.enabled) -- a layer removed later keeps its settings
+    local db = ns.InitDB({ settings = { scale = 2, map = { size = 999, alpha = "x", world = true },
+      layers = { transports = { minimap = false, kinds = { boat = false } }, gone = { enabled = false } } } })
+    local s = db.settings
+    assert.is_nil(s.scale) -- test-build setting dropped
+    assert.are.same({ size = 28, alpha = 75, world = true, continent = true, zone = true }, s.map)
+    assert.are.same({ enabled = true, size = 30, alpha = 75 }, s.minimap)
+    assert.is_nil(s.layers.transports.minimap)
+    assert.is_false(s.layers.transports.kinds.boat)
+    assert.is_true(s.layers.transports.kinds.zeppelin)
+    assert.is_false(s.layers.gone.enabled) -- a layer removed later keeps its settings
+  end)
+
+  it("shows the character's faction and neutral by default, the other faction too without a faction", function()
+    local ns = H.load()
+    assert.are.same({ A = true, H = false, N = true }, ns.InitCharDB(nil, "A").factions)
+    assert.are.same({ A = false, H = true, N = true }, ns.InitCharDB(nil, "H").factions)
+    assert.are.same({ A = true, H = true, N = true }, ns.InitCharDB(nil, nil).factions)
+    assert.are.same({ A = false, H = true, N = false },
+      ns.InitCharDB({ factions = { A = false, H = true, N = false } }, "A").factions)
   end)
 end)
 
 describe("pins", function()
-  it("puts the player's faction's and both factions' stops on the maps at login", function()
+  it("puts the player's faction's and neutral stops on the maps at login", function()
     H.login({ faction = "Alliance" })
     assert.is_true(#H.pins.world > 0)
     assert.are.equal(#H.pins.world, #H.pins.minimap)
@@ -39,13 +50,111 @@ describe("pins", function()
     assert.are.equal(0, count(H.pins.world, function(pin) return any(pin, function(p) return p.skyborne end) end))
     for _, p in ipairs(H.pins.world) do
       assert.is_true(p.x > 0 and p.x < 1 and p.y > 0 and p.y < 1)
-      assert.are.equal(2, p.flag) -- continent maps on by default
     end
+  end)
+
+  it("follows the character's choice of factions", function()
+    H.login({ faction = "Alliance", charSaved = { factions = { A = false, H = true, N = false } } })
+    assert.is_true(#H.pins.world > 0)
+    assert.are.equal(0, count(H.pins.world, function(pin) return any(pin, function(p) return p.side ~= "H" end) end))
   end)
 
   it("shows Skyborne-only stops to a Skyborne character", function()
     H.login({ faction = "Alliance", race = "Skyborne" })
     assert.is_true(count(H.pins.world, function(pin) return any(pin, function(p) return p.skyborne end) end) > 0)
+  end)
+
+  it("hides the minimap markers when they are off", function()
+    H.login({ saved = { settings = { minimap = { enabled = false } } } })
+    assert.are.equal(0, #H.pins.minimap)
+    assert.is_true(#H.pins.world > 0)
+  end)
+end)
+
+describe("kinds of map", function()
+  local function open(kind)
+    H.MAPS[5000] = "Test"
+    local mapType = ({ world = 1, continent = 2, zone = 3 })[kind]
+    _G.C_Map.GetMapInfo = function(id) return { name = "x", mapType = id == 5000 and mapType or 3 } end
+    _G.WorldMapFrame = { GetMapID = function() return 5000 end, OnMapChanged = function() end }
+    H.ns.HookMaps()
+  end
+
+  it("shows markers on regional and continent maps, not on the world map, by default", function()
+    for kind, expected in pairs({ zone = true, continent = true, world = false }) do
+      H.login()
+      open(kind)
+      H.ns.RefreshPins()
+      assert.are.equal(expected, #H.pins.world > 0, kind)
+    end
+  end)
+
+  it("follows the settings for each kind of map", function()
+    H.login({ saved = { settings = { map = { world = true, continent = false } } } })
+    open("world")
+    H.ns.RefreshPins()
+    assert.is_true(#H.pins.world > 0)
+    open("continent")
+    H.ns.RefreshPins()
+    assert.are.equal(0, #H.pins.world)
+  end)
+
+  it("counts the Azeroth map (947) as the world map", function()
+    H.login()
+    _G.WorldMapFrame = { GetMapID = function() return 947 end }
+    assert.are.equal("world", H.ns.ShownMapKind())
+  end)
+end)
+
+describe("settings page", function()
+  it("is registered with the game's Settings and shows the version", function()
+    H.login()
+    assert.are.equal("ForeverMap", H.settings.category.name)
+    local found = false
+    for _, fs in ipairs(rawget(H.settings.panel, "texts") or {}) do
+      if fs.text == "ForeverMap 9.9.9" then found = true end
+    end
+    assert.is_true(found)
+  end)
+
+  it("opens from /fmap and from the add-on menu by the minimap", function()
+    H.login()
+    SlashCmdList.FOREVERMAP("")
+    assert.are.equal(42, H.settings.opened)
+    H.settings.opened = nil
+    _G.ForeverMap_OnAddonCompartmentClick("ForeverMap", "LeftButton")
+    assert.are.equal(42, H.settings.opened)
+    local toc = io.open("ForeverMap/ForeverMap.toc"):read("*a")
+    assert.matches("## AddonCompartmentFunc: ForeverMap_OnAddonCompartmentClick", toc, 1, true)
+  end)
+
+  it("saves the checkboxes and sliders and redraws the markers", function()
+    local ns = H.login({ faction = "Alliance" })
+    local boxes, sliders = H.widgets("CheckButton"), H.widgets("Slider")
+    -- checkboxes: world, continent, regional, Alliance, Horde, Neutral, minimap
+    assert.are.equal(7, #boxes)
+    assert.are.equal(4, #sliders)
+    assert.is_false(boxes[1].checked)
+    assert.is_true(boxes[4].checked)
+    assert.is_false(boxes[5].checked)
+
+    boxes[5].checked = true
+    boxes[5]._scripts.OnClick(boxes[5])
+    assert.is_true(ns.Player().factions.H)
+    assert.is_true(ForeverMapCharDB.factions.H)
+    assert.is_true(count(H.pins.world, function(pin) return any(pin, function(p) return p.side == "H" end) end) > 0)
+
+    boxes[7].checked = false
+    boxes[7]._scripts.OnClick(boxes[7])
+    assert.is_false(ns.settings.minimap.enabled)
+    assert.are.equal(0, #H.pins.minimap)
+
+    sliders[1]:SetValue(40)
+    assert.are.equal(40, ns.settings.map.size)
+    sliders[2]:SetValue(52)
+    assert.are.equal(50, ns.settings.map.alpha) -- steps of 5
+    sliders[3]:SetValue(20)
+    assert.are.equal(20, ns.settings.minimap.size)
   end)
 end)
 
@@ -59,47 +168,26 @@ describe("/fmap", function()
     assert.is_true(#H.pins.world > 0)
   end)
 
-  it("toggles a layer's minimap icons", function()
-    local ns = H.login()
-    SlashCmdList.FOREVERMAP("transports minimap")
-    assert.is_false(ns.settings.layers.transports.minimap)
-    assert.are.equal(0, #H.pins.minimap)
-    assert.is_true(#H.pins.world > 0)
-  end)
-
-  it("toggles the other faction's routes", function()
-    H.login({ faction = "Alliance" })
-    SlashCmdList.FOREVERMAP("transports faction")
-    assert.is_true(count(H.pins.world, function(pin) return any(pin, function(p) return p.side == "H" end) end) > 0)
-  end)
-
   it("hides a kind", function()
     H.login()
     SlashCmdList.FOREVERMAP("transports boat")
     assert.are.equal(0, count(H.pins.world, function(pin) return any(pin, function(p) return p.kind == "boat" end) end))
   end)
 
-  it("limits the icon scale", function()
-    local ns = H.login()
-    SlashCmdList.FOREVERMAP("scale 9")
-    assert.are.equal(1.4, ns.settings.scale)
-    SlashCmdList.FOREVERMAP("scale 2")
-    assert.are.equal(2, ns.settings.scale)
-  end)
-
   it("resets the settings to their defaults", function()
-    local ns = H.login()
-    SlashCmdList.FOREVERMAP("transports continent")
-    assert.is_false(ns.settings.layers.transports.continent)
-    assert.are.equal(1, H.pins.world[1].flag)
+    local ns = H.login({ faction = "Alliance" })
+    ns.settings.map.size = 40
+    ns.Player().factions.H = true
     SlashCmdList.FOREVERMAP("reset")
-    assert.is_true(ns.settings.layers.transports.continent)
-    assert.is_true(ForeverMapDB.settings.layers.transports.continent)
+    assert.are.equal(28, ns.settings.map.size)
+    assert.are.equal(28, ForeverMapDB.settings.map.size)
+    assert.is_false(ns.Player().factions.H)
+    assert.is_false(ForeverMapCharDB.factions.H)
   end)
 
   it("prints the help for an unknown command", function()
     H.login()
-    SlashCmdList.FOREVERMAP("")
+    SlashCmdList.FOREVERMAP("what")
     assert.matches("(transports)", H.printed[#H.printed], 1, true)
   end)
 
