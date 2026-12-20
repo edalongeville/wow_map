@@ -10,6 +10,7 @@ local RING_ATLAS = { A = "TaxiNode_Continent_Alliance", H = "TaxiNode_Continent_
 local RING_FALLBACK = "Interface\\Minimap\\Tracking\\FlightMaster"
 local BASE_SIZE = { world = 11.2, minimap = 12 }
 local DISC = "Interface\\AddOns\\ForeverMap\\Media\\disc"
+local DARK = 0.35 -- how bright the disc stays under art
 
 local function ShowTooltip(frame)
   GameTooltip:SetOwner(frame, (frame:GetCenter() or 0) > (UIParent:GetCenter() or 0) and "ANCHOR_LEFT" or "ANCHOR_RIGHT")
@@ -37,17 +38,22 @@ local function NewIcon(layer, group)
   else
     f.ring:SetTexture(RING_FALLBACK)
   end
-  -- the inside of the ring: the layer's art, or a plain disc in the faction's colour
-  f.art = f:CreateTexture(nil, "ARTWORK")
-  f.art:SetPoint("CENTER")
+  -- the inside of the ring: a disc in the faction's colour; with the layer's art on it, the disc
+  -- is darker so the white art stands out
+  f.disc = f:CreateTexture(nil, "BORDER")
+  f.disc:SetPoint("CENTER")
+  f.disc:SetTexture(DISC)
+  local r, g, b = ns.SideColor(group.side)
   local art = layer.Art and layer.Art(point)
   if art then
+    f.disc:SetVertexColor(r * DARK, g * DARK, b * DARK)
+    f.art = f:CreateTexture(nil, "ARTWORK")
+    f.art:SetPoint("CENTER")
     f.art:SetTexture(art)
     -- a game icon (file ID) has a frame painted into its edge: cut it off
     if type(art) == "number" then f.art:SetTexCoord(0.08, 0.92, 0.08, 0.92) end
   else
-    f.art:SetTexture(DISC)
-    f.art:SetVertexColor(ns.SideColor(group.side))
+    f.disc:SetVertexColor(r, g, b)
   end
   f:SetScript("OnEnter", ShowTooltip)
   f:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -74,7 +80,8 @@ local function Icon(layer, group, where)
   f.group = group
   local size = BASE_SIZE[where] * ns.settings.scale
   f:SetSize(size, size)
-  f.art:SetSize(size * 0.5, size * 0.5)
+  f.disc:SetSize(size * 0.5, size * 0.5)
+  if f.art then f.art:SetSize(size * 0.5, size * 0.5) end
   return f
 end
 

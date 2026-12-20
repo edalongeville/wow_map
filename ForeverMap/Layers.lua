@@ -10,7 +10,8 @@
 --   defaults = optional, its own settings on top of the shared ones (see SHARED_DEFAULTS),
 --   commands = optional, { [word] = function(layerSettings) return message end } for /fmap <id> <word>,
 --   IsVisible(point, layerSettings, player) = optional, the layer's own filter (after the shared ones),
---   Art(point)       = optional, texture (file ID or path) inside the icon's ring; without it, a disc
+--   Art(point)       = optional, texture (file ID or path) on a darkened disc inside the icon's ring;
+--                      without it, the disc alone
 --                      in the point's faction colour,
 --   Title(point)     = the tooltip's first line,
 --   Lines(point)     = the tooltip's lines after the title (see ns.Line),

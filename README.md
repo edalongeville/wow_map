@@ -10,7 +10,7 @@ The addon is still being tested.
 
 ## Features
 
-- An icon on every stop: a compass ring filled with the faction's colour (blue Alliance, red Horde, yellow both)
+- An icon on every stop: a compass ring in the faction's colour (blue Alliance, red Horde, yellow both) with a simple drawing of the transport
 - Tooltip: the place, every destination ("Boat to Auberdine") with its zone, and the next stop on the Auberdine / Menethil Harbor / Southshore circuit
 - Only your faction's routes by default; the other faction's and the Skyborne-only routes on request
 
