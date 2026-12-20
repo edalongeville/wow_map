@@ -130,9 +130,9 @@ describe("overlapping icons on the world map", function()
   end
 
   it("merge when zoomed out and split when zoomed in enough", function()
-    H.login({ map = { width = 1000, scale = 1 } })
-    assert.are.equal(3, auberdine()) -- docks ~20-40 px apart, icons ~17 px: all apart
-    H.map.scale = 0.3
+    H.login({ map = { width = 3000, scale = 1 } })
+    assert.are.equal(3, auberdine()) -- docks ~60-120 px apart, icons ~31 px: all apart
+    H.map.scale = 0.1
     H.hooks.OnCanvasScaleChanged()
     assert.are.equal(1, auberdine())
     H.map.scale = 1
