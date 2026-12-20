@@ -15,7 +15,7 @@ globals = {
 
 -- WoW API, global strings and libraries used (read only).
 read_globals = {
-  "C_Map", "C_SuperTrack", "C_Texture", "CreateFrame", "GameTooltip", "GetLocale", "LibStub",
+  "C_Map", "C_Minimap", "C_SuperTrack", "C_Texture", "Minimap", "WorldMapFrame", "hooksecurefunc", "CreateFrame", "GameTooltip", "GetLocale", "LibStub",
   "UiMapPoint", "UIParent", "UnitFactionGroup", "UnitRace", "FACTION_ALLIANCE", "FACTION_HORDE",
   "HBD_PINS_WORLDMAP_SHOW_CONTINENT", "HBD_PINS_WORLDMAP_SHOW_PARENT",
 }

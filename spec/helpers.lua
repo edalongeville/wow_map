@@ -54,10 +54,29 @@ function M.load(opts)
     AddMinimapIconMap = function(_, _, icon, map, x, y)
       M.pins.minimap[#M.pins.minimap + 1] = { stop = icon.group.points[1], group = icon.group, map = map, x = x, y = y }
     end,
-    -- every zone is a 5000-yard square in its own instance
-    GetWorldCoordinatesFromZone = function(_, x, y, map) return x * 5000, y * 5000, map end,
   }
+  -- HereBeDragons: every zone is its own 1000-yard square (its map ID as instance), on its own map only
+  pinsLib.GetWorldCoordinatesFromZone = function(_, x, y, map) return x * 1000, y * 1000, map end
+  pinsLib.GetZoneCoordinatesFromWorldInstance = function(_, x, y, inst, map)
+    if inst == map then return x / 1000, y / 1000 end
+  end
   _G.LibStub = function() return pinsLib end
+  -- an open world map, when asked: opts.map = { width = canvas pixels, scale = zoom }
+  M.hooks = {}
+  _G.hooksecurefunc = function(_, method, fn) M.hooks[method] = fn end
+  if opts.map then
+    M.map = opts.map
+    _G.WorldMapFrame = {
+      GetMapID = function() return 1439 end,
+      GetCanvas = function()
+        return { GetWidth = function() return M.map.width end, GetHeight = function() return M.map.width end }
+      end,
+      GetCanvasScale = function() return M.map.scale end,
+      OnMapChanged = function() end, OnCanvasScaleChanged = function() end,
+    }
+  else
+    _G.WorldMapFrame = nil
+  end
 
   local ns = {}
   for _, file in ipairs({ "Locales", "Util", "Layers", "Data/Transports", "Layers/Transports", "Pins", "Core" }) do

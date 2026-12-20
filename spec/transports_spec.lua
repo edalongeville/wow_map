@@ -96,20 +96,55 @@ end)
 
 
 describe("nearby stops", function()
-  it("show as one icon whose tooltip has every destination, the place once", function()
-    local ns = H.login({ locale = "frFR" })
-    local auberdine
-    for _, p in ipairs(H.pins.world) do
-      if p.map == 1439 and #p.group.points > 1 then auberdine = p.group end
+  it("merged into one icon list every destination, the place once", function()
+    local ns = H.load({ locale = "frFR" })
+    local layer = ns.Layer("transports")
+    local docks = {}
+    for _, p in ipairs(layer.points) do
+      if p.map == 1439 and p.area == 442 then docks[#docks + 1] = p end
     end
-    assert.is_not_nil(auberdine)
-    assert.are.equal(3, #auberdine.points) -- the docks to Stormwind, Menethil and Rut'theran
-    local lines = ns.TooltipLines(ns.Layer("transports"), auberdine)
+    assert.are.equal(3, #docks) -- Auberdine: to Stormwind, Menethil and Rut'theran
+    local group = ns.Group(docks, function() return true end)[1]
+    local lines = ns.TooltipLines(layer, group)
     local titles = 0
     for _, l in ipairs(lines) do
       if l[1] == "Auberdine" then titles = titles + 1 end
     end
     assert.are.equal(1, titles)
     assert.are.equal("Bateau vers Port de Hurlevent", lines[2][1])
+  end)
+
+  it("are not merged when the map is not open (nothing to measure)", function()
+    H.login()
+    for _, pin in ipairs(H.pins.world) do assert.are.equal(1, #pin.group.points) end
+  end)
+end)
+
+describe("overlapping icons on the world map", function()
+  local function auberdine()
+    local n = 0
+    for _, pin in ipairs(H.pins.world) do
+      if pin.map == 1439 then n = n + 1 end
+    end
+    return n
+  end
+
+  it("merge when zoomed out and split when zoomed in enough", function()
+    H.login({ map = { width = 1000, scale = 1 } })
+    assert.are.equal(3, auberdine()) -- docks ~20-40 px apart, icons ~17 px: all apart
+    H.map.scale = 0.3
+    H.hooks.OnCanvasScaleChanged()
+    assert.are.equal(1, auberdine())
+    H.map.scale = 1
+    H.hooks.OnCanvasScaleChanged()
+    assert.are.equal(3, auberdine())
+  end)
+
+  it("does not redraw while the grouping stays the same", function()
+    H.login({ map = { width = 1000, scale = 0.3 } })
+    local before = H.pins.world
+    H.map.scale = 0.31
+    H.hooks.OnCanvasScaleChanged()
+    assert.are.equal(before, H.pins.world)
   end)
 end)

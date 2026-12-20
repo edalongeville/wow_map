@@ -118,6 +118,7 @@ frame:SetScript("OnEvent", function(_, event, name)
     ForeverMapDB = ns.InitDB(ForeverMapDB)
     frame:UnregisterEvent("ADDON_LOADED")
   elseif event == "PLAYER_ENTERING_WORLD" then
+    ns.HookMaps()
     UpdatePlayer()
     ns.RefreshPins()
   end

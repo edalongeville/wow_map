@@ -77,27 +77,18 @@ function ns.IsVisible(layer, point, settings, player)
 end
 
 ---------------------------------------------------------------------------------------------------
--- Grouping: points close together on the ground show as one icon
+-- Grouping: icons that would overlap show as one
 
-ns.GROUP_RADIUS = 300 -- yards
-
--- points: visible points of one layer, in data order. WorldPos(point) returns x, y (yards) and an
--- instance ID, or nil when unknown (such a point is only grouped with points of the same map that
--- are within 3% of it). Returns groups: { map, x, y, side, points }, placed at their first point.
-function ns.Group(points, WorldPos, radius)
-  radius = radius or ns.GROUP_RADIUS
+-- points: visible points of one layer, in data order. Close(a, b) says whether two points' icons
+-- would overlap where they are drawn (Pins.lua measures it on screen). Each point joins the first
+-- group whose first point is close to it. Returns groups: { map, x, y, side, points }, placed at
+-- their first point; a group's side is "N" when its points are not all of one faction.
+function ns.Group(points, Close)
   local groups = {}
   for _, p in ipairs(points) do
-    local wx, wy, inst = WorldPos(p)
     local home
     for _, g in ipairs(groups) do
-      local close
-      if wx and g.wx then
-        close = inst == g.inst and (wx - g.wx) ^ 2 + (wy - g.wy) ^ 2 <= radius ^ 2
-      else
-        close = p.map == g.map and (p.x - g.x) ^ 2 + (p.y - g.y) ^ 2 <= 9
-      end
-      if close then
+      if Close(g.points[1], p) then
         home = g
         break
       end
@@ -106,10 +97,21 @@ function ns.Group(points, WorldPos, radius)
       home.points[#home.points + 1] = p
       if home.side ~= p.side then home.side = "N" end
     else
-      groups[#groups + 1] = { map = p.map, x = p.x, y = p.y, side = p.side, points = { p }, wx = wx, wy = wy, inst = inst }
+      groups[#groups + 1] = { map = p.map, x = p.x, y = p.y, side = p.side, points = { p } }
     end
   end
   return groups
+end
+
+-- A string naming a grouping (which points are together), to see whether it changed.
+function ns.GroupingKey(groups)
+  local parts = {}
+  for i, g in ipairs(groups) do
+    local ids = {}
+    for j, p in ipairs(g.points) do ids[j] = tostring(p) end
+    parts[i] = table.concat(ids, "+")
+  end
+  return table.concat(parts, "|")
 end
 
 -- A group's tooltip: the title once when every point has the same one (Auberdine's three docks),

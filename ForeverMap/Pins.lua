@@ -78,28 +78,142 @@ local function Icon(layer, group, where)
   return f
 end
 
-local function WorldPos(point)
-  return ns.Try(HBD.GetWorldCoordinatesFromZone, HBD, point.x / 100, point.y / 100, point.map)
+---------------------------------------------------------------------------------------------------
+-- Which icons overlap: measured where they are drawn, so they merge when zoomed out and split
+-- again when zoomed in far enough to show both.
+
+local OVERLAP = 1.1 -- icons closer than this many icon widths count as overlapping
+
+-- A point's world position (yards and instance), worked out once.
+local world = {}
+local function WorldPos(p)
+  local w = world[p]
+  if not w then
+    local x, y, inst = ns.Try(HBD.GetWorldCoordinatesFromZone, HBD, p.x / 100, p.y / 100, p.map)
+    w = { x = x, y = y, inst = inst }
+    world[p] = w
+  end
+  return w.x, w.y, w.inst
 end
 
--- Puts every visible point on the maps again (after a setting or the player's faction changed).
-function ns.RefreshPins()
-  HBDPins:RemoveAllWorldMapIcons(ADDON)
-  HBDPins:RemoveAllMinimapIcons(ADDON)
-  local s, player = ns.settings, ns.Player()
-  for _, layer in ipairs(ns.layers) do
-    local ls = s.layers[layer.id]
-    local showFlag = ls.continent and HBD_PINS_WORLDMAP_SHOW_CONTINENT or HBD_PINS_WORLDMAP_SHOW_PARENT
-    local visible = {}
-    for _, point in ipairs(layer.points) do
-      if ns.IsVisible(layer, point, s, player) then visible[#visible + 1] = point end
+-- When a position is unknown: same zone map and less than 3% apart.
+local function FallbackClose(a, b)
+  return a.map == b.map and (a.x - b.x) ^ 2 + (a.y - b.y) ^ 2 <= 9
+end
+
+-- World map: positions on the map shown, in the map frame's pixels at its current zoom. The game's
+-- map pins (HereBeDragons uses them) keep about the same size on screen whatever the zoom.
+local function WorldMapClose()
+  local map = WorldMapFrame
+  local mapID = map and ns.Try(map.GetMapID, map)
+  local canvas = map and ns.Try(map.GetCanvas, map)
+  local scale = map and ns.Try(map.GetCanvasScale, map)
+  if not (mapID and canvas and scale) then return nil end
+  local w, h = canvas:GetWidth() * scale, canvas:GetHeight() * scale
+  local limit = BASE_SIZE.world * ns.settings.scale * OVERLAP
+  local onMap = {}
+  local function Pos(p)
+    local m = onMap[p]
+    if not m then
+      local wx, wy, inst = WorldPos(p)
+      local x, y
+      if wx then x, y = ns.Try(HBD.GetZoneCoordinatesFromWorldInstance, HBD, wx, wy, inst, mapID) end
+      m = { x = x, y = y }
+      onMap[p] = m
     end
-    for _, group in ipairs(ns.Group(visible, WorldPos)) do
+    return m.x, m.y
+  end
+  return function(a, b)
+    local ax, ay = Pos(a)
+    local bx, by = Pos(b)
+    if not (ax and bx) then return FallbackClose(a, b) end
+    return ((ax - bx) * w) ^ 2 + ((ay - by) * h) ^ 2 <= limit ^ 2
+  end
+end
+
+-- Minimap: distances in yards, against how many yards an icon covers at the minimap's zoom.
+local function MinimapClose()
+  local radius = C_Minimap and ns.Try(C_Minimap.GetViewRadius)
+  local width = Minimap and ns.Try(Minimap.GetWidth, Minimap)
+  if not (radius and width and width > 0) then return nil end
+  local limit = radius / (width / 2) * BASE_SIZE.minimap * ns.settings.scale * OVERLAP
+  return function(a, b)
+    local ax, ay, ai = WorldPos(a)
+    local bx, by, bi = WorldPos(b)
+    if not (ax and bx) then return FallbackClose(a, b) end
+    return ai == bi and (ax - bx) ^ 2 + (ay - by) ^ 2 <= limit ^ 2
+  end
+end
+
+local function Never() return false end
+
+-- The visible points of each layer, worked out at each full refresh.
+local visibleByLayer = {}
+local shownKey = { world = nil, minimap = nil }
+
+local function Place(where, force)
+  local Close = (where == "world" and WorldMapClose() or MinimapClose()) or Never
+  local grouped, keys = {}, {}
+  for i, layer in ipairs(ns.layers) do
+    grouped[i] = ns.Group(visibleByLayer[layer] or {}, Close)
+    keys[i] = ns.GroupingKey(grouped[i])
+  end
+  local key = table.concat(keys, "#")
+  if not force and key == shownKey[where] then return end
+  shownKey[where] = key
+
+  local s = ns.settings
+  if where == "world" then
+    HBDPins:RemoveAllWorldMapIcons(ADDON)
+  else
+    HBDPins:RemoveAllMinimapIcons(ADDON)
+  end
+  for i, layer in ipairs(ns.layers) do
+    local ls = s.layers[layer.id]
+    for _, group in ipairs(grouped[i]) do
       local x, y = group.x / 100, group.y / 100
-      HBDPins:AddWorldMapIconMap(ADDON, Icon(layer, group, "world"), group.map, x, y, showFlag)
-      if ls.minimap then
+      if where == "world" then
+        local showFlag = ls.continent and HBD_PINS_WORLDMAP_SHOW_CONTINENT or HBD_PINS_WORLDMAP_SHOW_PARENT
+        HBDPins:AddWorldMapIconMap(ADDON, Icon(layer, group, "world"), group.map, x, y, showFlag)
+      elseif ls.minimap then
         HBDPins:AddMinimapIconMap(ADDON, Icon(layer, group, "minimap"), group.map, x, y, true, false)
       end
     end
   end
+end
+
+-- Puts every visible point on the maps again (after a setting or the player's faction changed).
+function ns.RefreshPins()
+  local s, player = ns.settings, ns.Player()
+  for _, layer in ipairs(ns.layers) do
+    local visible = {}
+    for _, point in ipairs(layer.points) do
+      if ns.IsVisible(layer, point, s, player) then visible[#visible + 1] = point end
+    end
+    visibleByLayer[layer] = visible
+  end
+  Place("world", true)
+  Place("minimap", true)
+end
+
+-- Regroups when the world map changes map or zoom, or the minimap zooms.
+local hooked = false
+function ns.HookMaps()
+  if hooked then return end
+  hooked = true
+  local map = WorldMapFrame
+  if map and hooksecurefunc then
+    local function Regroup()
+      if ns.settings then Place("world") end
+    end
+    for _, method in ipairs({ "OnMapChanged", "OnCanvasScaleChanged", "OnCanvasSizeChanged" }) do
+      if type(map[method]) == "function" then hooksecurefunc(map, method, Regroup) end
+    end
+    if map.HookScript then map:HookScript("OnShow", Regroup) end
+  end
+  local f = CreateFrame("Frame")
+  f:RegisterEvent("MINIMAP_UPDATE_ZOOM")
+  f:SetScript("OnEvent", function()
+    if ns.settings then Place("minimap") end
+  end)
 end
