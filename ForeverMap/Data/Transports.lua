@@ -1,9 +1,9 @@
--- Every boat, zeppelin, skycutter, tram and portal stop, and where each one goes.
+-- Every boat, zeppelin, skycutter and portal stop, and where each one goes.
 --
 -- A stop: {
 --   map   = uiMapID of the zone the stop is in,
 --   x, y  = its position on that map, in percent,
---   kind  = "boat", "zeppelin", "skycutter", "tram" or "portal",
+--   kind  = "boat", "zeppelin", "skycutter" or "portal",
 --   side  = "A" Alliance, "H" Horde, "N" both,
 --   area  = AreaTable ID of the place (its name comes from the game, in the client's language),
 --   name  = English fallback for the place, used when the game has no name for `area`,
@@ -24,10 +24,6 @@ ns.DATA.transports = {
   -- Eastern Kingdoms -------------------------------------------------------------------------
   { map = 1453, x = 22.09, y = 56.42, kind = "boat", side = "A", area = 17203, name = "Stormwind Harbor",
     to = { { area = 442, name = "Auberdine", map = 1439 } }, new = true },
-  { map = 1453, x = 66.56, y = 33.88, kind = "tram", side = "A", area = 2257, name = "Deeprun Tram",
-    to = { { area = 1537, name = "Ironforge", map = 1455 } } },
-  { map = 1455, x = 78.02, y = 51.37, kind = "tram", side = "A", area = 2257, name = "Deeprun Tram",
-    to = { { area = 1519, name = "Stormwind City", map = 1453 } } },
   { map = 1437, x = 4.75, y = 63.76, kind = "boat", side = "A", area = 150, name = "Menethil Harbor",
     to = { { area = 513, name = "Theramore Isle", map = 1445 } } },
   { map = 1437, x = 4.50, y = 56.66, kind = "boat", side = "A", area = 150, name = "Menethil Harbor",

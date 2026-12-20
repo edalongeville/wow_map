@@ -1,13 +1,12 @@
--- Layer: boats, zeppelins, skycutters, trams and portals, and where each one goes.
+-- Layer: boats, zeppelins, skycutters and portals, and where each one goes.
 -- Data: Data/Transports.lua.
 local _, ns = ...
 local L = ns.L
 
-local KINDS = { "boat", "zeppelin", "skycutter", "tram", "portal" }
-local KIND_LABEL = { boat = "Boats", zeppelin = "Zeppelins", skycutter = "Skycutters", tram = "Trams", portal = "Portals" }
+local KINDS = { "boat", "zeppelin", "skycutter", "portal" }
+local KIND_LABEL = { boat = "Boats", zeppelin = "Zeppelins", skycutter = "Skycutters", portal = "Portals" }
 local ROUTE = {
-  boat = "Boat to %s", zeppelin = "Zeppelin to %s", skycutter = "Skycutter to %s",
-  tram = "Tram to %s", portal = "Portal to %s",
+  boat = "Boat to %s", zeppelin = "Zeppelin to %s", skycutter = "Skycutter to %s", portal = "Portal to %s",
 }
 -- The art inside the ring: our own drawings (Media/<kind>.tga, from tools/icons/make_icons.py).
 local MEDIA = "Interface\\AddOns\\ForeverMap\\Media\\"
@@ -29,7 +28,7 @@ local layer = {
   KINDS = KINDS,
   defaults = {
     skyborneAll = false,
-    kinds = { boat = true, zeppelin = true, skycutter = true, tram = true, portal = true },
+    kinds = { boat = true, zeppelin = true, skycutter = true, portal = true },
   },
 }
 

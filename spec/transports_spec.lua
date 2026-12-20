@@ -50,9 +50,9 @@ describe("transport filters", function()
   end)
 
   it("hides a kind that is switched off", function()
-    ls.kinds.tram = false
-    assert.is_false(ns.IsVisible(layer, { kind = "tram", side = "N" }, settings, alliance))
-    ls.kinds.tram = true
+    ls.kinds.portal = false
+    assert.is_false(ns.IsVisible(layer, { kind = "portal", side = "N" }, settings, alliance))
+    ls.kinds.portal = true
   end)
 end)
 

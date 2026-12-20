@@ -9,7 +9,6 @@ local base = {
   ["Boat to %s"] = "Boat to %s",
   ["Zeppelin to %s"] = "Zeppelin to %s",
   ["Skycutter to %s"] = "Skycutter to %s",
-  ["Tram to %s"] = "Tram to %s",
   ["Portal to %s"] = "Portal to %s",
   ["%s zeppelin tower"] = "%s zeppelin tower",
   ["Then: %s"] = "Then: %s",
@@ -17,7 +16,6 @@ local base = {
   ["Boats"] = "Boats",
   ["Zeppelins"] = "Zeppelins",
   ["Skycutters"] = "Skycutters",
-  ["Trams"] = "Trams",
   ["Portals"] = "Portals",
   ["%s: %s."] = "%s: %s.",
   ["Minimap icons"] = "Minimap icons",
@@ -35,14 +33,13 @@ local base = {
     .. "/fmap scale <0.5-3>: icon size. /fmap reset: default settings.",
   ["TRANSPORTS_HELP"] = "/fmap transports: show or hide. /fmap transports minimap|continent|faction|skyborne: "
     .. "minimap icons, continent maps, other faction's routes, Skyborne routes on every character. "
-    .. "/fmap transports boat|zeppelin|skycutter|tram|portal: show or hide a kind.",
+    .. "/fmap transports boat|zeppelin|skycutter|portal: show or hide a kind.",
 }
 
 local frFR = {
   ["Boat to %s"] = "Bateau vers %s",
   ["Zeppelin to %s"] = "Zeppelin vers %s",
   ["Skycutter to %s"] = "Navire volant vers %s",
-  ["Tram to %s"] = "Tram vers %s",
   ["Portal to %s"] = "Portail vers %s",
   ["%s zeppelin tower"] = "Tour des zeppelins de %s",
   ["Then: %s"] = "Escale suivante : %s",
@@ -50,7 +47,6 @@ local frFR = {
   ["Boats"] = "Bateaux",
   ["Zeppelins"] = "Zeppelins",
   ["Skycutters"] = "Navires volants",
-  ["Trams"] = "Trams",
   ["Portals"] = "Portails",
   ["%s: %s."] = "%s : %s.",
   ["Minimap icons"] = "Icônes sur la minicarte",
@@ -68,7 +64,7 @@ local frFR = {
     .. "/fmap transports : plus d'options. /fmap scale <0.5-3> : taille des icônes. /fmap reset : réglages par défaut.",
   ["TRANSPORTS_HELP"] = "/fmap transports : afficher ou masquer. /fmap transports minimap|continent|faction|skyborne : "
     .. "icônes sur la minicarte, cartes des continents, liaisons de l'autre faction, liaisons éolides sur tous les "
-    .. "personnages. /fmap transports boat|zeppelin|skycutter|tram|portal : afficher ou masquer un type.",
+    .. "personnages. /fmap transports boat|zeppelin|skycutter|portal : afficher ou masquer un type.",
 }
 
 ns.LOCALES = { enUS = base, frFR = frFR }
