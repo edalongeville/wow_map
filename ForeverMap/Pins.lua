@@ -54,8 +54,10 @@ local function NewIcon(layer, point)
   end
   f.art = f:CreateTexture(nil, "ARTWORK")
   f.art:SetPoint("CENTER")
-  f.art:SetTexture(layer.Art(point))
-  f.art:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+  local art = layer.Art(point)
+  f.art:SetTexture(art)
+  -- a game icon (file ID) has a frame painted into its edge: cut it off
+  if type(art) == "number" then f.art:SetTexCoord(0.08, 0.92, 0.08, 0.92) end
   f:SetScript("OnEnter", ShowTooltip)
   f:SetScript("OnLeave", function() GameTooltip:Hide() end)
   f:SetScript("OnClick", function(self, button)
@@ -75,7 +77,7 @@ local function Icon(layer, point, where)
   end
   local size = BASE_SIZE[where] * ns.settings.scale
   f:SetSize(size, size)
-  f.art:SetSize(size * 0.55, size * 0.55)
+  f.art:SetSize(size * 0.6, size * 0.6)
   return f
 end
 

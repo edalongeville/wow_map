@@ -9,8 +9,10 @@ local ROUTE = {
   boat = "Boat to %s", zeppelin = "Zeppelin to %s", skycutter = "Skycutter to %s",
   tram = "Tram to %s", portal = "Portal to %s",
 }
--- The art in the icon's centre (file IDs in the Forever client).
-local ART = { boat = 1126431, zeppelin = 134512, skycutter = 1634245, tram = 237429, portal = 135748 }
+-- The art in the icon's centre: our own silhouettes (Media/, drawn by tools/make_glyphs.py).
+local MEDIA = "Interface\\AddOns\\ForeverMap\\Media\\"
+local ART = {}
+for _, kind in ipairs(KINDS) do ART[kind] = MEDIA .. kind end
 
 local function OnOff(v) return v and L["on"] or L["off"] end
 
