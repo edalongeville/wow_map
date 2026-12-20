@@ -13,6 +13,7 @@ describe("layer registry", function()
       ns.RegisterLayer({ id = "transports", points = {}, Art = print, Title = print, Lines = print })
     end)
     assert.has_error(function() ns.RegisterLayer({ id = "x", points = {} }) end)
+    assert.has_no_error(function() ns.RegisterLayer({ id = "y", points = {}, Title = print, Lines = print }) end)
   end)
 
   it("gives every layer the shared settings, and keeps its own", function()

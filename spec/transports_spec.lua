@@ -15,7 +15,6 @@ describe("transport data", function()
       assert.is_true(kinds[s.kind], where .. ": kind")
       assert.is_true(s.side == "A" or s.side == "H" or s.side == "N", where .. ": side")
       assert.is_string(s.name, where)
-      assert.is_not_nil(layer.Art(s), where .. ": art")
       assert.is_true(#s.to > 0, where .. ": destinations")
       for _, r in ipairs(s.to) do
         assert.is_number(r.map, where .. ": destination map")

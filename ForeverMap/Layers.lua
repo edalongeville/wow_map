@@ -10,7 +10,8 @@
 --   defaults = optional, its own settings on top of the shared ones (see SHARED_DEFAULTS),
 --   commands = optional, { [word] = function(layerSettings) return message end } for /fmap <id> <word>,
 --   IsVisible(point, layerSettings, player) = optional, the layer's own filter (after the shared ones),
---   Art(point)       = texture (file ID or path) shown in the icon's centre,
+--   Art(point)       = optional, texture (file ID or path) inside the icon's ring; without it, a disc
+--                      in the point's faction colour,
 --   Title(point)     = the tooltip's first line,
 --   Lines(point)     = the tooltip's lines after the title and the faction line (see ns.Line),
 --   WaypointName(point) = optional, the waypoint's name (default: the title),
@@ -26,7 +27,7 @@ ns.SHARED_DEFAULTS = { enabled = true, minimap = true, continent = true, otherFa
 
 function ns.RegisterLayer(layer)
   assert(type(layer.id) == "string" and not byId[layer.id], "layer id")
-  assert(type(layer.points) == "table" and layer.Art and layer.Title and layer.Lines, layer.id)
+  assert(type(layer.points) == "table" and layer.Title and layer.Lines, layer.id)
   byId[layer.id] = layer
   ns.layers[#ns.layers + 1] = layer
   table.sort(ns.layers, function(a, b) return (a.order or 0) < (b.order or 0) end)

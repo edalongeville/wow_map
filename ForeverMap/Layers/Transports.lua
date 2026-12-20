@@ -9,11 +9,6 @@ local ROUTE = {
   boat = "Boat to %s", zeppelin = "Zeppelin to %s", skycutter = "Skycutter to %s",
   tram = "Tram to %s", portal = "Portal to %s",
 }
--- The art in the icon's centre: our own silhouettes (Media/, drawn by tools/make_glyphs.py).
-local MEDIA = "Interface\\AddOns\\ForeverMap\\Media\\"
-local ART = {}
-for _, kind in ipairs(KINDS) do ART[kind] = MEDIA .. kind end
-
 local function OnOff(v) return v and L["on"] or L["off"] end
 
 local function RouteText(stop, route)
@@ -38,8 +33,6 @@ function layer.IsVisible(stop, ls, player)
   if stop.skyborne and not player.skyborne and not ls.skyborneAll then return false end
   return true
 end
-
-function layer.Art(stop) return ART[stop.kind] end
 
 function layer.Title(stop)
   local place = ns.AreaName(stop.area, stop.name)
